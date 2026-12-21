@@ -44,11 +44,10 @@ Two `HTTP 404` mistakes account for the vast majority of setup failures:
 | **Alibaba Wan 3.0 & HappyHorse 1.1** (DashScope native) | `https://api.hop-base.com` | `https://api.hop-base.com/v1` | Native paths start with `/api/v1/services/aigc/video-generation/video-synthesis` and `/api/v1/tasks/{task_id}` — adding `/v1` hits `/v1/api/v1/...` (`404`). |
 | **OpenAI Chat / Codex Responses / Seedance / Kling / MiniMax** | `https://api.hop-base.com/v1` (or full `/v1/video/generate` path) | Missing `/v1` | OpenAI-compatible SDKs expect `/v1` in `OPENAI_BASE_URL`. |
 
-```bash
-# Claude Code (direct from Hong Kong / APAC — no VPN needed)
-export ANTHROPIC_BASE_URL="https://api.hop-base.com"   # NO /v1 suffix!
-export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
-```
+| Environment Variable | Value |
+| --- | --- |
+| `ANTHROPIC_BASE_URL` | `https://api.hop-base.com` *(no `/v1` suffix!)* |
+| `ANTHROPIC_AUTH_TOKEN` | Your local `HOPBASE_API_KEY` value from the environment *(direct from Hong Kong / APAC — no VPN needed)* |
 
 ---
 
@@ -69,8 +68,9 @@ export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
 
 ## Verify Your Setup Locally
 
+Set `HOPBASE_API_KEY` in your local shell environment using the key issued by the HopBase console (never commit keys to source control), then run:
+
 ```bash
-export HOPBASE_API_KEY="sk-your-key"
 python3 scripts/verify_hopbase_env.py
 ```
 

@@ -1,5 +1,5 @@
 ---
-name: hopbase-api
+name: hopbase-api-skill
 description: Integrate, configure, and troubleshoot the HopBase Enterprise AI Gateway across OpenAI-compatible SDKs, native Anthropic Messages (Claude Code), Google Gemini, DeepSeek V4.1 Flash, and async AI video APIs (Seedance 2.5/2.0, Kling 4.0/3.0, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3). Use when connecting an app or coding agent to HopBase, discovering live models for an API key, fixing 401/404/429 gateway errors, or implementing async video polling.
 ---
 
@@ -24,11 +24,18 @@ Run the bundled read-only checker (logs zero secrets; prints only redacted prefi
 python3 scripts/verify_hopbase_env.py
 ```
 
-Or query `/v1/models` directly:
+Or query `/v1/models` directly with Python's standard library (reads `HOPBASE_API_KEY` from your environment without logging it):
 
-```bash
-curl -sS https://api.hop-base.com/v1/models \
-  -H "Authorization: Bearer $HOPBASE_API_KEY"
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request(
+    "https://api.hop-base.com/v1/models",
+    headers={"Authorization": f"Bearer {os.environ['HOPBASE_API_KEY']}"},
+)
+with urllib.request.urlopen(req, timeout=15) as resp:
+    models = json.loads(resp.read().decode())
+    print([m["id"] for m in models.get("data", [])])
 ```
 
 ---
@@ -74,10 +81,12 @@ const client = new OpenAI({
 
 **Claude Code environment:**
 
-```bash
-export ANTHROPIC_BASE_URL="https://api.hop-base.com"
-export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
-```
+Set these two variables in your local shell environment (without committing secrets):
+
+| Variable | Value |
+| --- | --- |
+| `ANTHROPIC_BASE_URL` | `https://api.hop-base.com` *(no `/v1` suffix)* |
+| `ANTHROPIC_AUTH_TOKEN` | Value of your local `HOPBASE_API_KEY` environment variable |
 
 *(Note: `~/.claude/settings.json` `env` values override shell variables—check both if a 401/404 persists.)*
 
@@ -111,11 +120,24 @@ print(msg.content[0].text)
   - **Endpoint**: `POST /v1beta/models/{model}:generateContent` (or `:streamGenerateContent?alt=sse`, `:countTokens`)
   - **Auth**: `x-goog-api-key: $HOPBASE_API_KEY` (or `?key=`)
 
-```bash
-curl -sS "https://api.hop-base.com/v1beta/models/<GEMINI_MODEL_FROM_V1_MODELS>:generateContent" \
-  -H "x-goog-api-key: $HOPBASE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"contents":[{"role":"user","parts":[{"text":"Reply with ok"}]}]}'
+```python
+import json, os, urllib.request
+
+model = "<GEMINI_MODEL_FROM_V1_MODELS>"
+url = f"https://api.hop-base.com/v1beta/models/{model}:generateContent"
+payload = json.dumps(
+    {"contents": [{"role": "user", "parts": [{"text": "Reply with ok"}]}]}
+).encode()
+req = urllib.request.Request(
+    url,
+    data=payload,
+    headers={
+        "x-goog-api-key": os.environ["HOPBASE_API_KEY"],
+        "Content-Type": "application/json",
+    },
+)
+with urllib.request.urlopen(req, timeout=30) as resp:
+    print(json.loads(resp.read().decode()))
 ```
 
 ### 2.4 Async Video Generation & Polling (Seedance / Kling / MiniMax / Wan 3.0)
