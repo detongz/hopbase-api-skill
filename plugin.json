@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hopbase-api-skill",
+  "version": "0.2.0",
+  "description": "Installable Agent Skill (SKILL.md) and zero-dependency env verifier for integrating and troubleshooting HopBase API across OpenAI SDKs, native Anthropic Messages (Claude Code), Gemini, DeepSeek V4.1 Flash, and async video APIs (Seedance 2.5, Kling 4.0, Wan 3.0, MiniMax Hailuo H3).",
+  "author": "Detong Zhang",
+  "homepage": "https://github.com/detongz/hopbase-api-skill",
+  "repository": "https://github.com/detongz/hopbase-api-skill",
+  "license": "MIT",
+  "keywords": [
+    "agent-skill",
+    "anthropic-api",
+    "claude-code",
+    "codex",
+    "cursor",
+    "opencode",
+    "llm-gateway",
+    "openai-compatible",
+    "seedance",
+    "kling-api",
+    "wan-video"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HopBase API Skill",
+        "shortDescription": "Integrate & debug HopBase LLM and video APIs with zero hallucinated model IDs.",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}

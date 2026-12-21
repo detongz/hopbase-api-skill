@@ -129,6 +129,8 @@ All video models are **asynchronous**. Terminal task responses include signed do
 | **MiniMax Hailuo H3** (`MiniMax-H3`, `MiniMax-H3-Max`, `MiniMax-H3-SelfHosted`) | `POST /v1/video/generate` | `GET /v1/video/tasks/{task_id}` | `{"model", "content": [{"type":"text","text":"..."}], "duration", "resolution", "ratio"}` |
 | **Alibaba Wan 3.0 / HappyHorse 1.1** (`wan3.0-video`, `happyhorse-1.1-t2v`) | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `GET /api/v1/tasks/{task_id}` | `{"model", "input": {"prompt": "..."}, "parameters": {"resolution": "1080P", "duration": 5}}` |
 
+> **DashScope / Wan 3.0 Base URL Trap (NO `/v1` suffix!):** Alibaba Wan 3.0 and HappyHorse 1.1 mirror DashScope's native paths (`/api/v1/...`). Set your base URL to `https://api.hop-base.com` **without** `/v1`, otherwise requests become `/v1/api/v1/services/...` and return `HTTP 404`.
+
 **Python Async Video Polling Recipe (Seedance / Kling / MiniMax):**
 
 ```python
