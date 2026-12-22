@@ -216,4 +216,4 @@ Always branch on **HTTP status + machine error code** (`error.code` on OpenAI-co
 - Machine-readable contract (`llms.txt`): https://hop-base.com/llms.txt
 - Official list pricing & model catalog: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing
 - AI Video Cost Calculator: https://detongz.github.io/video-api-cost-calculator/
-- Partner / referral sign-up link (disclosed): https://hop-base.com/?inv=d8cb8ays
+- Partner / referral sign-up link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays

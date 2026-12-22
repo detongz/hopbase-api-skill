@@ -99,7 +99,7 @@ python3 scripts/verify_hopbase_env.py --offline
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (no credential logging, read-only single endpoint, `--offline` mode)
 - **Official HopBase Machine-Readable Contract**: https://hop-base.com/llms.txt
 - **Official HopBase List Pricing**: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing
-- **Partner / Referral Link (Disclosed)**: https://hop-base.com/?inv=d8cb8ays *(transparently disclosed referral link; does not change your pricing or billing — all technical specs and list prices come directly from HopBase's official docs and public APIs).*
+- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays *(transparently disclosed referral link; does not change your pricing or billing — all technical specs and list prices come directly from HopBase's official docs and public APIs).*
 
 ## License
 
