@@ -216,4 +216,5 @@ Always branch on **HTTP status + machine error code** (`error.code` on OpenAI-co
 - Machine-readable contract (`llms.txt`): https://hop-base.com/llms.txt
 - Official list pricing & model catalog: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing
 - AI Video Cost Calculator: https://detongz.github.io/video-api-cost-calculator/
-- Partner / referral sign-up link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays
+- Partner / referral sign-up link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays — using it may earn the maintainer a referral commission from HopBase at no extra cost to you. Standard sign-in without a referral code: https://api.hop-base.com/login (or use an existing account).
+- Minimum top-up vs. generation charges: Per-token / per-second / per-clip generation charges are separate from account top-ups. If balance or approved test credits are insufficient (e.g. `402 insufficient_quota`), self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 in credit) in a Dec 23, 2026 card checkout preview. Amounts and payment methods vary by account — check the live top-up page (https://api.hop-base.com/plugins/payment-epay/recharge) before paying.

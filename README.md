@@ -99,7 +99,8 @@ python3 scripts/verify_hopbase_env.py --offline
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (no credential logging, read-only single endpoint, `--offline` mode)
 - **Official HopBase Machine-Readable Contract**: https://hop-base.com/llms.txt
 - **Official HopBase List Pricing**: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing
-- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays *(transparently disclosed referral link; does not change your pricing or billing — all technical specs and list prices come directly from HopBase's official docs and public APIs).*
+- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays *(transparently disclosed referral link — the maintainer may earn a referral commission from HopBase at no extra cost to you; your pricing and billing are unchanged, and all technical specs and list prices come directly from HopBase's official docs and public APIs)*. Standard sign-in without a referral code: https://api.hop-base.com/login (or your existing account).
+- **Minimum Top-Up vs. Generation Charges**: Per-token / per-second / per-clip generation charges are billed separately from account top-ups. If balance or approved test credits run out (e.g. `402 insufficient_quota`), self-paid top-ups showed a **$10 minimum deposit** in a Dec 23, 2026 card checkout preview — **$0.67** card fee, or **$10.67** charged for **$10** in credit. Amounts and payment methods vary by account; check your live [top-up page](https://api.hop-base.com/plugins/payment-epay/recharge) before paying.
 
 ## License
 
