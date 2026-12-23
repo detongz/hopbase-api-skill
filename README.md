@@ -34,6 +34,19 @@ mkdir -p ~/.config/opencode/skills/hopbase-api/scripts && curl -fsSL https://raw
 
 ---
 
+## Quick Start: Free Model Check & 5s Estimate (No Generation, No Charge)
+
+After installing the skill above, paste this **one-sentence prompt** into **Claude Code** or **Codex CLI** (for key-scope checking, set `HOPBASE_API_KEY` locally first; the 5s cost estimate works from the public pricing API even without a key):
+
+```text
+Use the hopbase-api skill to run a free, non-billing preflight for Seedance 2.5 (dreamina-seedance-2-5-260628): check model access for my key only via a read-only GET https://api.hop-base.com/v1/models request if HOPBASE_API_KEY is already set in my local environment (otherwise skip the key check and state that no key is set, never printing or uploading any key), and estimate one 5-second 720p text-only clip in USD from the free public catalog https://api.hop-base.com/api/v1/models/pricing by multiplying the live 720p_no_ref per-1M-token rate by ~103,000 video tokens (half of the documented ~309,000 tokens per 15s benchmark, clearly labeled as an estimate), strictly without calling POST /v1/video/generate, without submitting any video task, and without spending any credits.
+```
+
+- **Why it costs $0**: `GET /v1/models` (model scope) and `GET /api/v1/models/pricing` (public catalog) are free read-only endpoints. The prompt explicitly forbids `POST /v1/video/generate` and any task submission.
+- **Estimate vs. bill**: The 5s figure uses the documented `~309,000 tokens / 15s` reference for 480p/720p (`~103,000` tokens per 5s); actual charges are always `usage.cost_usd` in the task response. Paid runs require balance/top-up (see minimum top-up note below).
+
+---
+
 ## Critical Base URL Gotchas (Verified 2026-12-21)
 
 Two `HTTP 404` mistakes account for the vast majority of setup failures:
@@ -99,7 +112,7 @@ python3 scripts/verify_hopbase_env.py --offline
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (no credential logging, read-only single endpoint, `--offline` mode)
 - **Official HopBase Machine-Readable Contract**: https://hop-base.com/llms.txt
 - **Official HopBase List Pricing**: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing
-- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays *(transparently disclosed referral link — the maintainer may earn a referral commission from HopBase at no extra cost to you; your pricing and billing are unchanged, and all technical specs and list prices come directly from HopBase's official docs and public APIs)*. Standard sign-in without a referral code: https://api.hop-base.com/login (or your existing account).
+- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=github_tools_oss&utm_content=hopbase_api_skill *(transparently disclosed referral link — the maintainer may earn a referral commission from HopBase at no extra cost to you; your pricing and billing are unchanged, and all technical specs and list prices come directly from HopBase's official docs and public APIs)*. Standard sign-in without a referral code: https://api.hop-base.com/login (or your existing account).
 - **Minimum Top-Up vs. Generation Charges**: Per-token / per-second / per-clip generation charges are billed separately from account top-ups. If balance or approved test credits run out (e.g. `402 insufficient_quota`), self-paid top-ups showed a **$10 minimum deposit** in a Dec 23, 2026 card checkout preview — **$0.67** card fee, or **$10.67** charged for **$10** in credit. Amounts and payment methods vary by account; check your live [top-up page](https://api.hop-base.com/plugins/payment-epay/recharge) before paying.
 
 ## License
