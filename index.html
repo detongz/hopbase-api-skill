@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HopBase API Skill — Claude Code HK/SG No-VPN Setup, $0 /v1/models Preflight &amp; 2026-12-25 Pricing</title>
+  <meta name="description" content="Installable Agent Skill (SKILL.md) for Claude Code, Codex CLI, Cursor and OpenCode: live-tested HK/SG no-VPN Claude Code root URL (no /v1), $0 GET /v1/models self-check, usage.cost_usd billing reconciliation, and 2026-12-25 live pricing for kling-v4-5-preview, gpt-image-2.6-flare/sunburst, gemini-nano-banana-3, and deepseek-v4.1-flash-1017-sg. Honest note: HopBase has no Seedance 2.6 or Veo.">
+  <meta property="og:title" content="HopBase API Skill — 2026-12-25 Live Models, $0 Preflight &amp; Claude Code HK/SG No-VPN Guide">
+  <meta property="og:description" content="Verified SKILL.md + zero-dependency environment checker with 2026-12-25 pricing for Kling 4.5 Preview, GPT Image 2.6, Nano Banana 3 and DeepSeek SG, plus usage.cost_usd audit rules.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://detongz.github.io/hopbase-api-skill/">
+  <link rel="canonical" href="https://detongz.github.io/hopbase-api-skill/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "HopBase API Skill",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform",
+    "url": "https://detongz.github.io/hopbase-api-skill/",
+    "codeRepository": "https://github.com/detongz/hopbase-api-skill",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Installable Agent Skill (SKILL.md) and read-only environment checker for Claude Code, Codex CLI, Cursor and OpenCode integrating with HopBase AI Gateway, with $0 GET /v1/models preflight and usage.cost_usd billing reconciliation."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --bg-elevated: #0f1624;
+      --bg-card: #131c2e;
+      --bg-input: #0b111e;
+      --border: #23304a;
+      --border-strong: #334669;
+      --text: #e6edf7;
+      --text-muted: #93a4be;
+      --text-dim: #6c7f9e;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.86em; background: rgba(148, 163, 184, 0.12); padding: 0.12em 0.35em; border-radius: 5px; color: #cde8ff; word-break: break-word; }
+    pre { margin: 0; padding: 12px 14px; background: #070b12; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #d7e7fb; max-width: 100%; }
+    pre code { background: transparent; padding: 0; color: inherit; word-break: normal; }
+    .container { width: min(100%, 1180px); margin: 0 auto; padding: 0 20px; }
+    .topbar { border-bottom: 1px solid var(--border); background: rgba(8, 12, 20, 0.94); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; flex-wrap: wrap; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #34d399); box-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
+    .nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.84rem; }
+    .nav a { color: var(--text-muted); font-weight: 500; }
+    .hero { padding: 30px 0 18px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2.2rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .hero-sub { margin: 0 0 16px; color: var(--text-muted); max-width: 900px; font-size: 0.96rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill { font-size: 0.78rem; color: var(--text-muted); background: var(--bg-elevated); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+    .pill strong { color: var(--text); }
+    .panel, .card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; min-width: 0; }
+    .card { background: var(--bg-card); }
+    .panel-title { margin: 0 0 12px; font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .notice { font-size: 0.84rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: rgba(148, 163, 184, 0.06); color: var(--text-muted); margin-bottom: 12px; }
+    .notice.info { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .notice.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    .notice.ok { background: var(--green-soft); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .badge-cyan { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-muted { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border); }
+    .mono-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; word-break: break-word; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #04101c; font-weight: 700; }
+    .btn-danger { border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+    .btn-mini { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .btn-mini:hover { border-color: var(--accent); color: var(--text); }
+    input[type="password"], input[type="text"], select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 0.9rem; padding: 9px 11px; outline: none; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .key-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .key-row input { flex: 1 1 260px; font-family: var(--mono); font-size: 0.84rem; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0 6px; font-size: 0.84rem; }
+    .code-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .code-tab { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .code-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 780px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #0c1322; color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; }
+    .footer { margin-top: 30px; border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--text-muted); font-size: 0.83rem; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #10243d; border: 1px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .panel, .card { padding: 14px; }
+      .container { padding: 0 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="./" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>HopBase API Skill</span><span class="badge badge-green">v0.3.0 · 2026-12-25</span></a>
+      <nav class="nav" aria-label="Resources">
+        <a href="./SKILL.md" target="_blank" rel="noopener">SKILL.md (raw)</a>
+        <a href="./plugin.json" target="_blank" rel="noopener">plugin.json</a>
+        <a href="./SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>
+        <a href="https://detongz.github.io/video-api-arena/" target="_blank" rel="noopener">Video API Arena</a>
+        <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>HopBase API Skill — Verified Agent Integration Contract &amp; $0 Preflight</h1>
+      <p class="hero-sub">
+        An installable <code>SKILL.md</code> and portable <code>plugin.json</code> for <strong>Claude Code, Codex CLI, Cursor, and OpenCode</strong> covering
+        OpenAI-compatible SDKs, Claude Code (direct from Hong Kong / Singapore, no VPN), Gemini, <code>deepseek-v4.1-flash-1017-sg</code>,
+        <code>gpt-image-2.6-flare</code> / <code>gpt-image-2.6-sunburst</code>, <code>gemini-nano-banana-3</code>, and async video including <code>kling-v4-5-preview</code> and Seedance 2.5 — with zero guessed model IDs.
+      </p>
+      <div class="pills">
+        <span class="pill">Live pricing synced: <strong>2026-12-25</strong></span>
+        <span class="pill">llms.txt / llms-full.txt checked: <strong>2026-12-25</strong></span>
+        <span class="pill">Claude Code HK/SG: <strong>No VPN · Root URL (no /v1)</strong></span>
+        <span class="pill">Preflight: <strong>$0 GET /v1/models</strong></span>
+        <span class="pill">Billing: <strong>Reconcile via usage.cost_usd</strong></span>
+      </div>
+
+      <div class="notice" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px;">
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_cta" target="_blank" rel="sponsored noopener">Get a HopBase API key</a>
+        <a class="btn" href="https://api.hop-base.com/login" target="_blank" rel="noopener">Standard sign-in</a>
+        <span style="font-size:0.79rem;line-height:1.5;max-width:720px;">
+          Disclosure: the partner link may earn the maintainer a referral commission or credit from HopBase at no extra cost to you (prices unchanged).
+          <code>GET /v1/models</code> self-check costs <strong>$0</strong>. Minimum top-up preview: <strong>$10 (~$10.67 w/ card fee)</strong> ($0.67 card fee in a Dec 23, 2026 card preview — check your console).
+        </span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="installH">
+      <h2 class="panel-title" id="installH"><span>1. One-Line Install (Claude Code · Codex CLI · Cursor · OpenCode)</span><span class="badge badge-cyan">Zero Dependencies</span></h2>
+      <div class="grid-4">
+        <div>
+          <div class="code-header"><strong>Claude Code</strong></div>
+          <pre><code>mkdir -p ~/.claude/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.claude/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.claude/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+        </div>
+        <div>
+          <div class="code-header"><strong>Codex CLI</strong></div>
+          <pre><code>mkdir -p ~/.codex/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.codex/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.codex/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+        </div>
+        <div>
+          <div class="code-header"><strong>Cursor (project-scoped)</strong></div>
+          <pre><code>mkdir -p .cursor/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o .cursor/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o .cursor/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+        </div>
+        <div>
+          <div class="code-header"><strong>OpenCode</strong></div>
+          <pre><code>mkdir -p ~/.config/opencode/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.config/opencode/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.config/opencode/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+        </div>
+      </div>
+      <div class="mono-sub">Bundled plugin directory layout (<a href="./skills/hopbase-api/SKILL.md" target="_blank" rel="noopener">skills/hopbase-api/SKILL.md</a> + <code>scripts/</code> + <code>SECURITY.md</code>) is also in the repo and matches root files except frontmatter <code>name: hopbase-api</code>.</div>
+    </section>
+
+    <section class="panel" aria-labelledby="claudeH">
+      <h2 class="panel-title" id="claudeH"><span>2. Claude Code from HK / Singapore — No VPN, Root Address Without <code>/v1</code></span><span class="badge badge-green">Live-Tested 2026-12-25</span></h2>
+      <div class="notice ok">
+        <strong>实测验证 (Live-tested 2026-12-25):</strong> From <strong>Hong Kong / Singapore (HK/SG)</strong>, Claude Code connects directly to HopBase <strong>without a VPN</strong>.
+        Point <code>ANTHROPIC_BASE_URL</code> to the <strong>root address <code>https://api.hop-base.com</code> — NO <code>/v1</code> suffix</strong> (Claude Code appends <code>/v1/messages</code> itself; adding <code>/v1</code> causes <code>404 /v1/v1/messages</code>).
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="code-header"><strong>Shell Setup (Claude models)</strong><button type="button" class="btn-mini" id="copyClaudeShellBtn">Copy</button></div>
+<pre><code id="claudeShellCode">export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
+claude</code></pre>
+          <div class="mono-sub">
+            • <code>~/.claude/settings.json</code> <code>env</code> values override shell variables (check both on 401/404).<br>
+            • <code>Claude Max (ccmax)</code> keys work only inside the Claude Code client; raw SDK/HTTP calls need another Claude group (e.g. <code>Claude Max Enterprise</code>).<br>
+            • Live Claude IDs on 2026-12-25: <code>claude-opus-5-6</code> ($4 in / $20 out per 1M tok, cached $0.20), <code>claude-sonnet-5-6</code> ($2 / $10, cached $0.10), <code>claude-fable-5-2</code> ($8 / $40, cached $0.20) — adaptive thinking on 5.6 defaults to <code>medium</code> effort.
+          </div>
+        </div>
+        <div>
+          <div class="code-header"><strong>Claude Code with DeepSeek SG Model (optional)</strong><button type="button" class="btn-mini" id="copyClaudeDsBtn">Copy</button></div>
+<pre><code id="claudeDsCode">export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
+export ANTHROPIC_MODEL="deepseek-v4.1-flash-1017-sg"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4.1-flash-1017-sg"
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+claude</code></pre>
+          <div class="mono-sub">Requires your key to include the <strong>DeepSeek Singapore Data Center</strong> group. Keep the exact <code>-sg</code> suffix. <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000</code> prevents Claude Code from compacting at its default 200K assumption for non-Anthropic IDs. Always set <code>max_tokens</code> in raw API calls (default 4096 truncates long outputs).</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="preflightH">
+      <h2 class="panel-title" id="preflightH"><span>3. $0 Model Self-Check (<code>GET /v1/models</code>) &amp; <code>usage.cost_usd</code> 核账</span><span class="badge badge-cyan">Read-Only · $0</span></h2>
+      <p class="mono-sub" style="margin-bottom:10px;">
+        <code>GET https://api.hop-base.com/v1/models</code> is a read-only endpoint that costs <strong>$0</strong> (no generation tokens, no tasks; without a key it returns <code>401 missing_api_key</code>, also $0).
+        This browser widget stores a key only in <code>sessionStorage</code> (never <code>localStorage</code>, never URL params, never logged), makes <strong>one</strong> <code>GET /v1/models</code> request, and has <strong>no paid generation buttons</strong>.
+        Prefer not to paste a key in a browser? Copy the cURL or Python command and run it in your own local shell.
+      </p>
+      <div class="key-row">
+        <input type="password" id="skillKeyInput" autocomplete="off" spellcheck="false" placeholder="Paste HopBase API key (sk-...) — sessionStorage only, or use shell below">
+        <button type="button" id="skillRunCheckBtn" class="btn btn-primary">Run $0 GET /v1/models Self-Check</button>
+        <button type="button" id="skillClearKeyBtn" class="btn btn-danger">Clear Session Key</button>
+      </div>
+      <div id="skillKeyStatus" class="mono-sub" style="margin-top:8px;">No preflight run yet. Only GET https://api.hop-base.com/v1/models is ever called.</div>
+      <div id="skillScopeResult" style="margin-top:10px;"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <div class="code-header"><strong>Local Shell cURL ($0)</strong></div>
+          <pre><code>curl -sS https://api.hop-base.com/v1/models -H "Authorization: Bearer $HOPBASE_API_KEY"</code></pre>
+        </div>
+        <div>
+          <div class="code-header"><strong>Local Python stdlib ($0)</strong></div>
+<pre><code id="preflightPyBlock">import json, os, urllib.request
+
+api_key = os.environ.get("HOPBASE_API_KEY", "").strip()
+if not api_key:
+    raise SystemExit("Export HOPBASE_API_KEY locally first.")
+
+req = urllib.request.Request(
+    "https://api.hop-base.com/v1/models",
+    headers={"Authorization": "Bearer " + api_key, "Accept": "application/json"},
+    method="GET",
+)
+with urllib.request.urlopen(req, timeout=15) as resp:
+    payload = json.loads(resp.read().decode("utf-8"))
+ids = sorted(m["id"] for m in payload.get("data", []) if m.get("id"))
+print("Models enabled for this key ($0 check):", len(ids))
+print("kling-v4-5-preview in scope:", "kling-v4-5-preview" in ids)
+print("Reconcile paid runs via usage.cost_usd, never estimates alone.")</code></pre>
+        </div>
+      </div>
+
+      <div class="notice info" style="margin-top:12px;margin-bottom:0;">
+        <strong><code>usage.cost_usd</code> 核账提醒 (Reconcile Actual Charges, Not Estimates):</strong>
+        <ul style="margin:6px 0 0 18px;padding:0;line-height:1.65;">
+          <li><code>usage.cost_usd</code> = actual USD deducted from your balance; <code>usage.cost</code> = same charge in CNY (<code>currency: "CNY"</code>). Official list prices and formulas are references; group discounts/rates and group multipliers (e.g. DeepSeek Singapore group rate on top of list) affect the actual charge.</li>
+          <li><strong>Non-streaming sync calls</strong> (Chat Completions, Images, Anthropic Messages): body <code>usage.cost_usd</code> and response header <code>X-HopBase-Cost-USD</code>. If an image call exceeds ~40s, headers may already be sent — read body <code>usage.cost_usd</code>.</li>
+          <li><strong>Async tasks:</strong> <code>usage.cost_usd</code> appears only on <em>terminal</em> queries (<code>GET /v1/video/tasks/{task_id}</code>, <code>GET /api/v1/tasks/{task_id}</code>, <code>GET /v1/images/tasks?task_id=...</code>) and only for the creating key — <strong>absent while running</strong>. Unbilled failed tasks report <code>0</code>; image tasks that fail after charge settlement report the real settled charge. Image task responses no longer have a root-level <code>cost</code> field.</li>
+          <li><strong>Streaming (SSE) responses omit <code>usage.cost_usd</code> and <code>X-HopBase-Cost-USD</code>:</strong> use <strong>Console → Usage</strong> CSV export (up to 50,000 rows / 400 days per file) and recompute each row as <code>official cost × discount ÷ exchange rate = charged amount</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="pricingH">
+      <h2 class="panel-title" id="pricingH"><span>4. 2026-12-25 Live Model &amp; Pricing Spotlight</span><span class="badge badge-cyan">Synced From /api/v1/models/pricing</span></h2>
+      <div class="notice warn">
+        <strong>诚实可用性说明 (Availability honesty, verified 2026-12-25): HopBase currently does NOT list <code>Seedance 2.6</code> or Google <code>Veo</code>.</strong>
+        Live <code>GET https://api.hop-base.com/api/v1/models/pricing</code> on <code>2026-12-25</code> contains <strong>0</strong> Seedance 2.6 IDs and <strong>0</strong> <code>veo-*</code> IDs, and neither appears in the official video matrix.
+        Never guess <code>seedance-2-6-*</code> or <code>veo-*</code> model IDs. Latest ByteDance Seedance on HopBase is <strong>Seedance 2.5</strong> (<code>dreamina-seedance-2-5-260628</code>, <code>doubao-seedance-2-5-260628-a</code>, 2.5 Flash); newest Kling preview is <strong><code>kling-v4-5-preview</code></strong>.
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead>
+            <tr><th>Model &amp; ID</th><th>List Pricing &amp; Key Group</th><th>Verified Endpoints</th><th>Snippet</th></tr>
+          </thead>
+          <tbody id="skillSpotlightTbody">
+          <tr data-skill-row="kling-v4-5-preview">
+            <td><strong>Kling 4.5 Preview</strong><div class="mono-sub"><code>kling-v4-5-preview</code></div></td>
+            <td><span class="badge badge-cyan">video</span><div class="mono-sub" style="margin-top:4px;">Per output second: 480p $0.05882/s, 1080p $0.2206/s (audio &amp; silent keys same price)</div><div class="mono-sub">Group: Kling Official (confirm in GET /v1/models)</div></td>
+            <td><code style="font-size:0.75rem;">POST /v1/video/generate -&gt; GET /v1/video/tasks/{task_id}</code></td>
+            <td><button type="button" class="btn-mini" data-spotlight-btn="kling-v4-5-preview">Inspect Snippet</button></td>
+          </tr>
+          <tr data-skill-row="gpt-image-2.6-flare">
+            <td><strong>GPT Image 2.6 Flare</strong><div class="mono-sub"><code>gpt-image-2.6-flare</code></div></td>
+            <td><span class="badge badge-cyan">image</span><div class="mono-sub" style="margin-top:4px;">Input $5 / cached $1.25 / output $30 per 1M tokens</div><div class="mono-sub">Group: GPT Image (all models) (Codex Plus/Pro chat-only keys get 404)</div></td>
+            <td><code style="font-size:0.75rem;">POST /v1/images/generations (+ /v1/images/edits; async via Prefer: respond-async -&gt; GET /v1/images/tasks?task_id=...)</code></td>
+            <td><button type="button" class="btn-mini" data-spotlight-btn="gpt-image-2.6-flare">Inspect Snippet</button></td>
+          </tr>
+          <tr data-skill-row="gpt-image-2.6-sunburst">
+            <td><strong>GPT Image 2.6 Sunburst</strong><div class="mono-sub"><code>gpt-image-2.6-sunburst</code></div></td>
+            <td><span class="badge badge-cyan">image</span><div class="mono-sub" style="margin-top:4px;">Input $5 / cached $1.25 / output $30 per 1M tokens</div><div class="mono-sub">Group: GPT Image (all models) (Codex Plus/Pro chat-only keys get 404)</div></td>
+            <td><code style="font-size:0.75rem;">POST /v1/images/generations (+ /v1/images/edits; async via Prefer: respond-async -&gt; GET /v1/images/tasks?task_id=...)</code></td>
+            <td><button type="button" class="btn-mini" data-spotlight-btn="gpt-image-2.6-sunburst">Inspect Snippet</button></td>
+          </tr>
+          <tr data-skill-row="gemini-nano-banana-3">
+            <td><strong>Nano Banana 3</strong><div class="mono-sub"><code>gemini-nano-banana-3</code></div></td>
+            <td><span class="badge badge-cyan">image</span><div class="mono-sub" style="margin-top:4px;">Input $1.50 / cached $0.075 / image output $30 per 1M tokens; reference per-image tiers: 1k $0.0336, 2k $0.0504, 4k $0.1134, 8k $0.3402</div><div class="mono-sub">Group: Gemini Value (AI Studio) or Gemini Official Direct (Enterprise)</div></td>
+            <td><code style="font-size:0.75rem;">POST /v1/images/generations (/v1/images/edits only on Gemini Value, Enterprise 404) + GET /v1/images/tasks?task_id=...</code></td>
+            <td><button type="button" class="btn-mini" data-spotlight-btn="gemini-nano-banana-3">Inspect Snippet</button></td>
+          </tr>
+          <tr data-skill-row="deepseek-v4.1-flash-1017-sg">
+            <td><strong>DeepSeek V4.1 Flash 1017 (SG)</strong><div class="mono-sub"><code>deepseek-v4.1-flash-1017-sg</code></div></td>
+            <td><span class="badge badge-cyan">chat</span><div class="mono-sub" style="margin-top:4px;">Peak: input $0.2941 / cached $0.005882 / output $1.176 per 1M tokens; Off-peak 50%: ~$0.1471 / ~$0.002941 / ~$0.5882</div><div class="mono-sub">Group: DeepSeek Singapore Data Center (DeepSeek China-only key gets 404 model_not_found)</div></td>
+            <td><code style="font-size:0.75rem;">POST /v1/chat/completions · POST /v1/responses · POST /v1/messages (Anthropic base URL no /v1)</code></td>
+            <td><button type="button" class="btn-mini" data-spotlight-btn="deepseek-v4.1-flash-1017-sg">Inspect Snippet</button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="field" style="max-width:520px;margin-bottom:8px;">
+          <label for="spotlightSelect" class="mono-sub" style="display:block;margin-bottom:6px;">Select a spotlight model (or click Inspect Snippet above)</label>
+          <select id="spotlightSelect">
+          <option value="kling-v4-5-preview">Kling 4.5 Preview (kling-v4-5-preview)</option>
+          <option value="gpt-image-2.6-flare">GPT Image 2.6 Flare (gpt-image-2.6-flare)</option>
+          <option value="gpt-image-2.6-sunburst">GPT Image 2.6 Sunburst (gpt-image-2.6-sunburst)</option>
+          <option value="gemini-nano-banana-3">Nano Banana 3 (gemini-nano-banana-3)</option>
+          <option value="deepseek-v4.1-flash-1017-sg">DeepSeek V4.1 Flash 1017 (SG) (deepseek-v4.1-flash-1017-sg)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="promptInput" class="mono-sub" style="display:block;margin-bottom:6px;">Prompt (image/video snippets)</label>
+          <input type="text" id="promptInput" value="A neon-lit Hong Kong alley at night after rain, cinematic reflections">
+        </div>
+        <div class="code-header">
+          <div class="code-tabs" role="tablist" aria-label="Snippet format">
+            <button type="button" class="code-tab" id="sTabPython">Python (usage.cost_usd)</button>
+            <button type="button" class="code-tab" id="sTabJson">JSON Body</button>
+            <button type="button" class="code-tab" id="sTabCurl">cURL</button>
+          </div>
+          <button type="button" class="btn-mini" id="copyCurrentSnippetBtn">Copy Snippet</button>
+        </div>
+        <div id="spotlightMeta" style="margin:8px 0;"></div>
+        <pre><code id="spotlightCodeOut">// Select a model or enable JavaScript to switch tabs; full recipes are in SKILL.md</code></pre>
+        <div class="mono-sub" style="margin-top:8px;">The page never submits generation requests itself — snippets above are for you to inspect and run locally after checking key scope with <code>GET /v1/models</code>.</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="cliH">
+      <h2 class="panel-title" id="cliH"><span>5. Local Environment Checker &amp; DeepSeek Peak/Off-Peak</span></h2>
+      <div class="grid-2">
+        <div>
+          <div class="code-header"><strong>Run the bundled checker</strong></div>
+          <pre><code>python3 scripts/verify_hopbase_env.py
+python3 scripts/verify_hopbase_env.py --offline</code></pre>
+          <div class="mono-sub">Download script directly: <a href="./scripts/verify_hopbase_env.py" target="_blank" rel="noopener">./scripts/verify_hopbase_env.py</a> (Python 3.8+ stdlib only; secrets redacted to prefix + length). Exit codes: <code>0</code> clean, <code>1</code> config warning or request failure, <code>2</code> online check with no key set.</div>
+        </div>
+        <div>
+          <div class="notice warn" style="margin-bottom:0;">
+            <strong>DeepSeek V4.1 Flash peak/off-peak (UTC+8 Beijing time):</strong><br>
+            Peak = Mon–Fri <code>09:00–12:00</code> and <code>14:00–18:00</code> (<code>$0.2941</code> in / <code>$0.005882</code> cached / <code>$1.176</code> out per 1M tok list).<br>
+            Off-peak = all other hours + all weekend (<strong>50%</strong> half price). Applies to <code>deepseek-v4.1-flash-1017-sg</code>, <code>-1214</code>, <code>-1017</code>, and non-suffixed V4.1 Flash. <code>deepseek-v4-pro*</code> / <code>deepseek-v4-flash*</code> are flat all-day rates. DeepSeek SG group's own rate applies on top (shown in console).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="notice" style="margin-bottom:12px;">
+        <strong>Sources &amp; Disclosure:</strong> Model IDs, list rates, and parameter bounds are taken from HopBase's live pricing feed (<a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">api.hop-base.com/api/v1/models/pricing</a>, fetched <code>2026-12-25</code>) and official docs (<a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">llms.txt</a>, <a href="https://hop-base.com/en/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>, checked <code>2026-12-25</code>). Actual spend must be reconciled with <code>usage.cost_usd</code> and console Usage records.<br>
+        <a href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_footer" target="_blank" rel="sponsored noopener">Partner / referral sign-up link (disclosed)</a> — if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you; prices are unchanged. Standard sign-in without a referral code: <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">api.hop-base.com/login</a>. Minimum self-paid top-up preview (<strong>$10 (~$10.67 w/ card fee)</strong>, $10 credit + $0.67 card fee in a Dec 23, 2026 preview) varies by account — check the <a href="https://api.hop-base.com/plugins/payment-epay/recharge" target="_blank" rel="noopener">live top-up page</a>. Generation charges exclude deposits and card fees.
+      </div>
+      <div>Released under the <a href="./LICENSE" target="_blank" rel="noopener">MIT License</a> · Repo: <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">github.com/detongz/hopbase-api-skill</a></div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script id="skill-models-data" type="application/json">{"snapshot_date":"2026-12-25","source_url":"https://api.hop-base.com/api/v1/models/pricing","unavailable":["Seedance 2.6","Google Veo"],"spotlights":[{"id":"kling-v4-5-preview","name":"Kling 4.5 Preview","kind":"kling45","category":"video","context_window":null,"input":0,"cached_input":null,"output":0,"image_tiers":null,"video_rates":{"1080p_audio_noref":0.22058823529411764,"1080p_silent_noref":0.22058823529411764,"480p_audio_noref":0.05882352941176471,"480p_silent_noref":0.05882352941176471},"duration_min":3,"duration_max":45,"price_label":"Per output second: 480p $0.05882/s, 1080p $0.2206/s (audio & silent keys same price)","group":"Kling Official (confirm in GET /v1/models)","endpoints":"POST /v1/video/generate -> GET /v1/video/tasks/{task_id}","notes":"3–45s (default 5s), 480p draft / 1080p (default; NO 720p tier). Always outputs sound even with audio=false; audio flag does not change price. T2V + first/last-frame I2V only (no shots, extra, size, n, response_format)."},{"id":"gpt-image-2.6-flare","name":"GPT Image 2.6 Flare","kind":"gpt_image","category":"image","context_window":32000,"input":5,"cached_input":1.25,"output":30,"image_tiers":null,"video_rates":null,"duration_min":null,"duration_max":null,"price_label":"Input $5 / cached $1.25 / output $30 per 1M tokens","group":"GPT Image (all models) (Codex Plus/Pro chat-only keys get 404)","endpoints":"POST /v1/images/generations (+ /v1/images/edits; async via Prefer: respond-async -> GET /v1/images/tasks?task_id=...)","notes":"Flare = speed-focused. size must be 'auto' or WIDTHxHEIGHT (sides multiple of 16, <=3840, ratio <=3:1, 655360–8294400 px) — 1K/2K/4K shorthands return 400 unbilled. quality auto/low/medium/high/xhigh/max; complexity low/medium/high (default high). Always returns b64_json (omit response_format); svg needs n=1; markup on edits cannot combine with mask."},{"id":"gpt-image-2.6-sunburst","name":"GPT Image 2.6 Sunburst","kind":"gpt_image","category":"image","context_window":32000,"input":5,"cached_input":1.25,"output":30,"image_tiers":null,"video_rates":null,"duration_min":null,"duration_max":null,"price_label":"Input $5 / cached $1.25 / output $30 per 1M tokens","group":"GPT Image (all models) (Codex Plus/Pro chat-only keys get 404)","endpoints":"POST /v1/images/generations (+ /v1/images/edits; async via Prefer: respond-async -> GET /v1/images/tasks?task_id=...)","notes":"Sunburst = quality/fidelity-focused (slower, higher fidelity at same settings). size must be 'auto' or WIDTHxHEIGHT (sides multiple of 16, <=3840, ratio <=3:1, 655360–8294400 px) — 1K/2K/4K shorthands return 400 unbilled. quality auto/low/medium/high/xhigh/max; complexity low/medium/high (default high). Always returns b64_json (omit response_format); svg needs n=1; markup on edits cannot combine with mask."},{"id":"gemini-nano-banana-3","name":"Nano Banana 3","kind":"banana","category":"image","context_window":32000,"input":1.5,"cached_input":0.075,"output":30,"image_tiers":{"1k":0.0336,"2k":0.0504,"4k":0.1134,"8k":0.3402},"video_rates":null,"duration_min":null,"duration_max":null,"price_label":"Input $1.50 / cached $0.075 / image output $30 per 1M tokens; reference per-image tiers: 1k $0.0336, 2k $0.0504, 4k $0.1134, 8k $0.3402","group":"Gemini Value (AI Studio) or Gemini Official Direct (Enterprise)","endpoints":"POST /v1/images/generations (/v1/images/edits only on Gemini Value, Enterprise 404) + GET /v1/images/tasks?task_id=...","notes":"OpenAI Images API — do NOT send Gemini generateContent payloads here. Model card size/image_size 1K/2K/4K (general docs allow 8K within tiers with n<=1). n caps: 1K<=10, 2K<=5, 4K<=2. No mask, no background='transparent', no stream=true. Gemini Value bills per image delivered; Enterprise bills by token."},{"id":"deepseek-v4.1-flash-1017-sg","name":"DeepSeek V4.1 Flash 1017 (SG)","kind":"deepseek","category":"chat","context_window":1000000,"input":0.29411764705882354,"cached_input":0.0058823529411764705,"output":1.1764705882352942,"image_tiers":null,"video_rates":null,"duration_min":null,"duration_max":null,"price_label":"Peak: input $0.2941 / cached $0.005882 / output $1.176 per 1M tokens; Off-peak 50%: ~$0.1471 / ~$0.002941 / ~$0.5882","group":"DeepSeek Singapore Data Center (DeepSeek China-only key gets 404 model_not_found)","endpoints":"POST /v1/chat/completions · POST /v1/responses · POST /v1/messages (Anthropic base URL no /v1)","notes":"Keep exact -sg suffix. 1M context, up to 393,216 max output, streaming, tool calling, reasoning_content, prefix caching. Peak Mon–Fri 09:00–12:00 & 14:00–18:00 UTC+8; off-peak all other hours & weekends (50%). Group rate applies on top of list — reconcile via usage.cost_usd / Usage CSV."}]}</script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const API_BASE = "https://api.hop-base.com";
+    const MODELS_URL = API_BASE + "/v1/models";
+    const SESSION_KEY = "hopbase_skill_preflight_key";
+
+    const CATALOG = JSON.parse(document.getElementById("skill-models-data").textContent || '{"spotlights":[]}');
+    const SPOTLIGHTS = CATALOG.spotlights || [];
+    const BY_ID = Object.fromEntries(SPOTLIGHTS.map((m) => [m.id, m]));
+
+    const state = { modelId: SPOTLIGHTS[0] ? SPOTLIGHTS[0].id : "", tab: "python" };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label || "Copied to clipboard");
+      } catch (_e) {
+        showToast("Select and copy the text manually");
+      }
+    }
+
+    function currentCode() {
+      const m = BY_ID[state.modelId] || SPOTLIGHTS[0];
+      if (!m) return "";
+      const payload = buildPayload(m);
+      if (state.tab === "json") return JSON.stringify(payload, null, 2);
+      if (state.tab === "curl") return buildCurl(m, payload);
+      return buildPython(m, payload);
+    }
+
+    function buildPayload(m) {
+      const promptVal = ($("promptInput") && $("promptInput").value || "").trim() || "A neon-lit Hong Kong alley at night after rain, cinematic reflections";
+      if (m.kind === "kling45") {
+        return { model: m.id, prompt: promptVal, duration: 5, resolution: "1080p", aspect_ratio: "16:9", audio: true };
+      }
+      if (m.kind === "gpt_image") {
+        return { model: m.id, prompt: promptVal, size: "1024x1024", quality: "low", n: 1, output_format: "png" };
+      }
+      if (m.kind === "banana") {
+        return { model: m.id, prompt: promptVal, size: "1K", aspect_ratio: "1:1", n: 1 };
+      }
+      return {
+        model: m.id,
+        messages: [{ role: "user", content: "Reply with exactly: ok" }],
+        max_tokens: 64,
+        stream: false,
+      };
+    }
+
+    function buildCurl(m, payload) {
+      const compact = JSON.stringify(payload);
+      const safeJson = compact.replace(/'/g, "'\\''");
+      if (m.kind === "kling45") {
+        return [
+          `# 1. Submit async Kling 4.5 Preview task (confirm ID via $0 GET /v1/models first)`,
+          `curl -sS https://api.hop-base.com/v1/video/generate \\`,
+          `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
+          `  -H "Content-Type: application/json" \\`,
+          `  -d '${safeJson}'`,
+          ``,
+          `# 2. Poll with TASK_ID (persist task_id to avoid duplicate billable submissions)`,
+          `curl -sS "https://api.hop-base.com/v1/video/tasks/$TASK_ID" \\`,
+          `  -H "Authorization: Bearer $HOPBASE_API_KEY"`,
+          ``,
+          `# Reconcile billing via terminal usage.cost_usd (USD deducted; absent while running; 0 on unbilled failure).`,
+        ].join("\n");
+      }
+      if (m.kind === "banana") {
+        return [
+          `# 1. Submit async image task via Prefer: respond-async header (HTTP 202 returns task_id)`,
+          `curl -sS https://api.hop-base.com/v1/images/generations \\`,
+          `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
+          `  -H "Content-Type: application/json" \\`,
+          `  -H "Prefer: respond-async" \\`,
+          `  -d '${safeJson}'`,
+          ``,
+          `# 2. Poll — task ID goes ONLY in task_id query parameter (never in URL path)`,
+          `curl -sS "https://api.hop-base.com/v1/images/tasks?task_id=$TASK_ID" \\`,
+          `  -H "Authorization: Bearer $HOPBASE_API_KEY"`,
+          ``,
+          `# Reconcile via terminal usage.cost_usd (root-level cost removed on image tasks). result_content URLs open without a key: do not share publicly.`,
+        ].join("\n");
+      }
+      if (m.kind === "gpt_image") {
+        return [
+          `# Sync GPT Image 2.6 request (returns b64_json; omit response_format). Add -H "Prefer: respond-async" for async.`,
+          `curl -sS https://api.hop-base.com/v1/images/generations \\`,
+          `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
+          `  -H "Content-Type: application/json" \\`,
+          `  -d '${safeJson}'`,
+          ``,
+          `# For async image tasks poll: curl -sS "https://api.hop-base.com/v1/images/tasks?task_id=$TASK_ID" -H "Authorization: Bearer $HOPBASE_API_KEY"`,
+          `# Reconcile via body/terminal usage.cost_usd (X-HopBase-Cost-USD header on non-streaming; streaming omits it).`,
+        ].join("\n");
+      }
+      return [
+        `# Non-streaming DeepSeek SG chat (-D - prints X-HopBase-Cost-USD header; streaming SSE omits cost fields).`,
+        `curl -sS -D - https://api.hop-base.com/v1/chat/completions \\`,
+        `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '${safeJson}'`,
+        ``,
+        `# Reconcile non-streaming spend via usage.cost_usd; for streaming use Console Usage CSV (official cost x discount / FX = charged).`,
+      ].join("\n");
+    }
+
+    function buildPython(m, payload) {
+      const pyBody = "json.loads(" + JSON.stringify(JSON.stringify(payload)) + ")";
+      if (m.kind === "kling45") {
+        return [
+          `import json, os, time, urllib.request`,
+          ``,
+          `API_KEY = os.environ["HOPBASE_API_KEY"]`,
+          `HEADERS = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}`,
+          `payload = ${pyBody}`,
+          ``,
+          `req = urllib.request.Request("https://api.hop-base.com/v1/video/generate", data=json.dumps(payload).encode("utf-8"), headers=HEADERS, method="POST")`,
+          `with urllib.request.urlopen(req, timeout=30) as r:`,
+          `    submit = json.loads(r.read().decode("utf-8"))`,
+          `task_id = submit.get("id") or (submit.get("task") or {}).get("id") or submit.get("task_id")`,
+          `if not task_id:`,
+          `    raise SystemExit("Submit returned no task_id.")`,
+          `print("task_id:", task_id)`,
+          ``,
+          `while True:`,
+          `    preq = urllib.request.Request("https://api.hop-base.com/v1/video/tasks/" + str(task_id), headers=HEADERS, method="GET")`,
+          `    with urllib.request.urlopen(preq, timeout=30) as r:`,
+          `        task = json.loads(r.read().decode("utf-8"))`,
+          `    status = (task.get("status") or "").lower()`,
+          `    if status in ("completed", "failed", "cancelled", "canceled"):`,
+          `        usage = task.get("usage") or {}`,
+          `        print("status:", status, "usage.cost_usd:", usage.get("cost_usd"), "usage.cost:", usage.get("cost"))`,
+          `        print("outputs (valid 24h):", task.get("outputs"))`,
+          `        print("Reconcile via usage.cost_usd; pre-run list estimates are not invoices.")`,
+          `        break`,
+          `    time.sleep(5)`,
+        ].join("\n");
+      }
+      if (m.kind === "gpt_image") {
+        return [
+          `import base64, json, os, urllib.request`,
+          ``,
+          `payload = ${pyBody}`,
+          `req = urllib.request.Request(`,
+          `    "https://api.hop-base.com/v1/images/generations",`,
+          `    data=json.dumps(payload).encode("utf-8"),`,
+          `    headers={"Authorization": "Bearer " + os.environ["HOPBASE_API_KEY"], "Content-Type": "application/json"},`,
+          `    method="POST",`,
+          `)`,
+          `with urllib.request.urlopen(req, timeout=120) as resp:`,
+          `    header_cost = resp.headers.get("X-HopBase-Cost-USD")`,
+          `    res = json.loads(resp.read().decode("utf-8"))`,
+          `items = res.get("data") or []`,
+          `usage = res.get("usage") or {}`,
+          `print("Images returned:", len(items))`,
+          `if items and items[0].get("b64_json"):`,
+          `    print("Decoded bytes:", len(base64.b64decode(items[0]["b64_json"])))`,
+          `print("usage.cost_usd:", usage.get("cost_usd"), "| header:", header_cost)`,
+          `print("Reconcile via body usage.cost_usd (headers may send early on >40s image calls).")`,
+        ].join("\n");
+      }
+      if (m.kind === "banana") {
+        return [
+          `import json, os, time, urllib.parse, urllib.request`,
+          ``,
+          `BASE = "https://api.hop-base.com"`,
+          `API_KEY = os.environ["HOPBASE_API_KEY"]`,
+          `payload = ${pyBody}`,
+          `req = urllib.request.Request(`,
+          `    BASE + "/v1/images/generations",`,
+          `    data=json.dumps(payload).encode("utf-8"),`,
+          `    headers={"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json", "Prefer": "respond-async"},`,
+          `    method="POST",`,
+          `)`,
+          `with urllib.request.urlopen(req, timeout=30) as resp:`,
+          `    submit = json.loads(resp.read().decode("utf-8"))`,
+          `task_id = submit.get("task_id") or submit.get("id") or (submit.get("task") or {}).get("id")`,
+          `if not task_id:`,
+          `    raise SystemExit("Async submit returned no task_id.")`,
+          ``,
+          `while True:`,
+          `    url = BASE + "/v1/images/tasks?task_id=" + urllib.parse.quote(str(task_id), safe="")`,
+          `    preq = urllib.request.Request(url, headers={"Authorization": "Bearer " + API_KEY}, method="GET")`,
+          `    with urllib.request.urlopen(preq, timeout=30) as resp:`,
+          `        task = json.loads(resp.read().decode("utf-8"))`,
+          `    status = (task.get("status") or "").lower()`,
+          `    if status in ("completed", "failed"):`,
+          `        usage = task.get("usage") or {}`,
+          `        print("status:", status, "usage.cost_usd:", usage.get("cost_usd"))`,
+          `        print("result_content (prepend https://api.hop-base.com to relative paths; never share public URLs):", task.get("result_content"))`,
+          `        print("Reconcile via usage.cost_usd (root cost removed; unbilled failures report 0).")`,
+          `        break`,
+          `    time.sleep(5)`,
+        ].join("\n");
+      }
+      return [
+        `import json, os, urllib.request`,
+        ``,
+        `payload = ${pyBody}`,
+        `req = urllib.request.Request(`,
+        `    "https://api.hop-base.com/v1/chat/completions",`,
+        `    data=json.dumps(payload).encode("utf-8"),`,
+        `    headers={"Authorization": "Bearer " + os.environ["HOPBASE_API_KEY"], "Content-Type": "application/json"},`,
+        `    method="POST",`,
+        `)`,
+        `with urllib.request.urlopen(req, timeout=60) as resp:`,
+        `    header_cost = resp.headers.get("X-HopBase-Cost-USD")`,
+        `    res = json.loads(resp.read().decode("utf-8"))`,
+        `usage = res.get("usage") or {}`,
+        `print("Reply:", res["choices"][0]["message"]["content"])`,
+        `print("usage.cost_usd:", usage.get("cost_usd"), "| header X-HopBase-Cost-USD:", header_cost)`,
+        `print("DeepSeek SG: off-peak 50% outside peak UTC+8 windows; group rate applies on top (see console). Streaming omits cost_usd -> Console Usage CSV.")`,
+      ].join("\n");
+    }
+
+    function renderSnippetDetail(id) {
+      const m = BY_ID[id] || SPOTLIGHTS[0];
+      if (!m) return;
+      state.modelId = m.id;
+      if ($("spotlightSelect")) $("spotlightSelect").value = m.id;
+      const tabBtns = { sTabPython: "python", sTabJson: "json", sTabCurl: "curl" };
+      Object.keys(tabBtns).forEach((bid) => {
+        const el = $(bid);
+        if (el) el.classList.toggle("active", state.tab === tabBtns[bid]);
+      });
+
+      $("spotlightMeta").innerHTML = `
+        <div class="notice info" style="margin-bottom:8px;">
+          <strong>List pricing:</strong> ${esc(m.price_label)}<br>
+          <strong>Key group:</strong> ${esc(m.group)}<br>
+          <strong>Endpoints:</strong> <code>${esc(m.endpoints)}</code>
+        </div>
+        <div class="mono-sub">${esc(m.notes)}</div>
+        <div class="notice warn" style="margin-top:8px;margin-bottom:0;">
+          <strong>usage.cost_usd 核账提醒:</strong> Confirm <code>${esc(m.id)}</code> in your key's $0 <code>GET /v1/models</code> before any paid call. Reconcile actual spend via <code>usage.cost_usd</code> (and console Usage CSV for streaming), never estimates alone.
+        </div>
+      `;
+      $("spotlightCodeOut").textContent = currentCode();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      renderSnippetDetail(state.modelId);
+    }
+
+    async function runSkillPreflight() {
+      const typed = ($("skillKeyInput") && $("skillKeyInput").value || "").trim();
+      if (typed) {
+        try { sessionStorage.setItem(SESSION_KEY, typed); } catch (_e) {}
+        $("skillKeyInput").value = "";
+      }
+      let key = "";
+      try { key = (sessionStorage.getItem(SESSION_KEY) || "").trim(); } catch (_e) {}
+      if (!key) {
+        $("skillKeyStatus").textContent = "No session key — paste a key above (sessionStorage only) or run the local curl/Python command below.";
+        $("skillScopeResult").innerHTML = "";
+        return;
+      }
+
+      $("skillKeyStatus").innerHTML = "Querying <code>GET https://api.hop-base.com/v1/models</code> ($0 cost, read-only)…";
+      try {
+        const res = await fetch(MODELS_URL, {
+          method: "GET",
+          headers: { Authorization: "Bearer " + key, Accept: "application/json" },
+        });
+        let data = null;
+        try { data = await res.json(); } catch (_e) { data = {}; }
+        if (!res.ok) {
+          const code = (data && data.error && (data.error.code || data.error.type)) || ("HTTP_" + res.status);
+          $("skillKeyStatus").innerHTML = `<span style="color:var(--red);">Preflight failed: HTTP ${res.status} (${esc(code)}) — $0 spent, no generation task called.</span>`;
+          $("skillScopeResult").innerHTML = `<div class="notice warn">On 401 check key validity and <code>~/.claude/settings.json</code> overrides; on 402 check balance and per-key cap. Never paste keys into chat or public issues.</div>`;
+          return;
+        }
+        const ids = Array.isArray(data.data) ? data.data.map((x) => x && x.id).filter(Boolean) : [];
+        const idSet = new Set(ids);
+        const checkList = [
+          "claude-sonnet-5-6",
+          "claude-opus-5-6",
+          "kling-v4-5-preview",
+          "gpt-image-2.6-flare",
+          "gpt-image-2.6-sunburst",
+          "gemini-nano-banana-3",
+          "deepseek-v4.1-flash-1017-sg",
+          "dreamina-seedance-2-5-260628",
+        ];
+        $("skillKeyStatus").innerHTML = `<strong style="color:var(--green);">OK · HTTP ${res.status} · $0 spent</strong> — read-only <code>GET /v1/models</code> returned <strong>${ids.length}</strong> models for your key. Key held in <code>sessionStorage</code> only.`;
+        $("skillScopeResult").innerHTML = `
+          <div class="notice info" style="margin-bottom:8px;">
+            ${checkList.map((mid) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;"><code>${esc(mid)}</code> ${idSet.has(mid) ? '<span class="badge badge-green">In key scope</span>' : '<span class="badge badge-muted">Not in key scope</span>'}</div>`).join("")}
+          </div>
+          <div class="mono-sub">
+            Group hints: <code>deepseek-v4.1-flash-1017-sg</code> needs <code>DeepSeek Singapore Data Center</code>; <code>gpt-image-2.6-*</code> need <code>GPT Image (all models)</code>. HopBase lists <strong>no Seedance 2.6 and no Veo</strong> (2026-12-25).<br>
+            <strong>Claude Code HK/SG (no VPN):</strong> root <code>ANTHROPIC_BASE_URL=https://api.hop-base.com</code> (no <code>/v1</code>).<br>
+            <strong>usage.cost_usd 核账:</strong> This preflight cost $0. For paid calls, actual USD deducted is <code>usage.cost_usd</code> (terminal async query or non-streaming body / <code>X-HopBase-Cost-USD</code> header); streaming SSE omits it — check Console Usage CSV.
+          </div>
+        `;
+        showToast("$0 model self-check complete");
+      } catch (err) {
+        $("skillKeyStatus").innerHTML = `<span style="color:var(--red);">Network/CORS error reaching GET /v1/models — $0 spent, no billable calls made.</span>`;
+        $("skillScopeResult").innerHTML = `<div class="notice warn">Run the cURL or Python command locally in your shell instead (never share your key).</div>`;
+      }
+    }
+
+    function clearSkillKey() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_e) {}
+      if ($("skillKeyInput")) $("skillKeyInput").value = "";
+      if ($("skillKeyStatus")) $("skillKeyStatus").textContent = "Session key cleared from sessionStorage.";
+      if ($("skillScopeResult")) $("skillScopeResult").innerHTML = "";
+    }
+
+    function bind() {
+      $("skillRunCheckBtn").addEventListener("click", runSkillPreflight);
+      $("skillClearKeyBtn").addEventListener("click", clearSkillKey);
+      $("sTabPython").addEventListener("click", () => setTab("python"));
+      $("sTabJson").addEventListener("click", () => setTab("json"));
+      $("sTabCurl").addEventListener("click", () => setTab("curl"));
+      $("spotlightSelect").addEventListener("change", (e) => renderSnippetDetail(e.target.value));
+      $("promptInput").addEventListener("input", () => renderSnippetDetail(state.modelId));
+      $("copyCurrentSnippetBtn").addEventListener("click", () => copyText(currentCode(), "Copied " + state.tab.toUpperCase() + " snippet"));
+      $("copyClaudeShellBtn").addEventListener("click", () => copyText($("claudeShellCode").textContent || "", "Copied Claude Code env"));
+      $("copyClaudeDsBtn").addEventListener("click", () => copyText($("claudeDsCode").textContent || "", "Copied DeepSeek SG Claude Code env"));
+      document.querySelectorAll("[data-spotlight-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => renderSnippetDetail(btn.dataset.spotlightBtn));
+      });
+    }
+
+    window.__SKILL_TEST__ = {
+      state,
+      SPOTLIGHTS,
+      BY_ID,
+      MODELS_URL,
+      SESSION_KEY,
+      buildPayload,
+      buildCurl,
+      buildPython,
+      renderSnippetDetail,
+      setTab,
+      runSkillPreflight,
+      clearSkillKey,
+    };
+
+    bind();
+    renderSnippetDetail(state.modelId);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+#!/usr/bin/env python3
+import ast
+import base64
+import contextlib
+import html as html_lib
+import io
+import json
+import os
+import pathlib
+import re
+import runpy
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import types
+import urllib.error
+import urllib.parse
+import urllib.request
+import unittest
+from unittest import mock
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+SKILL_ROOT = REPO_ROOT / "SKILL.md"
+SKILL_NESTED = REPO_ROOT / "skills/hopbase-api/SKILL.md"
+SCRIPT_ROOT = REPO_ROOT / "scripts/verify_hopbase_env.py"
+SCRIPT_NESTED = REPO_ROOT / "skills/hopbase-api/scripts/verify_hopbase_env.py"
+README_PATH = REPO_ROOT / "README.md"
+INDEX_HTML = REPO_ROOT / "index.html"
+PLUGIN_JSON = REPO_ROOT / "plugin.json"
+
+MOCK_KEY = "sk-mock-skill-key-556677"
+
+
+class FakeResponse(object):
+    def __init__(self, payload, headers=None, status=200):
+        self._payload = payload
+        self.headers = headers or {}
+        self.status = status
+
+    def read(self):
+        return json.dumps(self._payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def forbid_network(*args, **kwargs):
+    raise AssertionError("Real socket network access is forbidden in mock tests")
+
+
+class MockUrlopen(object):
+    def __init__(self):
+        self.calls = []
+        self.poll_counts = {}
+
+    def __call__(self, req, timeout=None, **kwargs):
+        url = req.full_url
+        method = req.get_method()
+        headers = {k.lower(): v for k, v in req.header_items()}
+        body = json.loads(req.data.decode("utf-8")) if getattr(req, "data", None) else None
+        self.calls.append((method, url, body, headers))
+
+        assert "api.hop-base.com" in url, "Unexpected host: " + url
+
+        if url.endswith("/v1/models"):
+            assert method == "GET"
+            return FakeResponse(
+                {
+                    "object": "list",
+                    "data": [
+                        {"id": "kling-v4-5-preview"},
+                        {"id": "claude-sonnet-5-6"},
+                        {"id": "deepseek-v4.1-flash-1017-sg"},
+                        {"id": "gpt-image-2.6-flare"},
+                    ],
+                }
+            )
+
+        if url.endswith("/v1/video/generate") and method == "POST":
+            assert body["model"] == "kling-v4-5-preview"
+            assert body["resolution"] in ("480p", "1080p"), "Kling 4.5 Preview only supports 480p/1080p"
+            assert body["resolution"] != "720p"
+            assert 3 <= body["duration"] <= 45
+            return FakeResponse({"id": "vid_1", "task": {"id": "vid_1"}})
+
+        if method == "GET" and "/v1/video/tasks/" in url:
+            n = self.poll_counts.get(url, 0) + 1
+            self.poll_counts[url] = n
+            assert n <= 5
+            if n < 2:
+                return FakeResponse({"status": "processing"})
+            return FakeResponse(
+                {
+                    "status": "completed",
+                    "outputs": ["https://cdn.example.com/out.mp4"],
+                    "usage": {"cost_usd": 1.02941176, "cost": 7.0, "currency": "CNY"},
+                }
+            )
+
+        if url.endswith("/v1/images/generations") and method == "POST":
+            mid = body["model"]
+            if mid.startswith("gpt-image-"):
+                assert "response_format" not in body
+                assert body["size"] != "1K"
+            if headers.get("prefer") == "respond-async":
+                return FakeResponse({"task_id": "imgtask_1", "status": "pending"})
+            b64 = base64.b64encode(b"fake-image-bytes").decode("ascii")
+            return FakeResponse(
+                {
+                    "created": 1766600000,
+                    "data": [{"b64_json": b64}],
+                    "usage": {
+                        "input_tokens": 10,
+                        "output_tokens": 200,
+                        "total_tokens": 210,
+                        "cost_usd": 0.01234567,
+                        "cost": 0.084,
+                        "currency": "CNY",
+                    },
+                }
+            )
+
+        if url.startswith("https://api.hop-base.com/v1/images/tasks"):
+            parsed = urllib.parse.urlparse(url)
+            qs = urllib.parse.parse_qs(parsed.query)
+            assert parsed.path == "/v1/images/tasks", "Image task ID must NOT be in path"
+            assert qs.get("task_id") == ["imgtask_1"], "task_id query param missing"
+            n = self.poll_counts.get("imgtask", 0) + 1
+            self.poll_counts["imgtask"] = n
+            assert n <= 5
+            if n < 2:
+                return FakeResponse({"task_id": "imgtask_1", "status": "processing"})
+            return FakeResponse(
+                {
+                    "task_id": "imgtask_1",
+                    "status": "completed",
+                    "result_content": "![image](/assets-runtime/test.png)",
+                    "usage": {"cost_usd": 0.0336, "cost": 0.22848, "currency": "CNY"},
+                }
+            )
+
+        if url.endswith("/v1/chat/completions") and method == "POST":
+            assert body.get("stream") is False
+            return FakeResponse(
+                {
+                    "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}],
+                    "usage": {"prompt_tokens": 5, "completion_tokens": 2, "cost_usd": 0.00012345, "cost": 0.00084, "currency": "CNY"},
+                },
+                headers={"X-HopBase-Cost-USD": "0.00012345"},
+            )
+
+        if "/v1beta/models/" in url and url.endswith(":generateContent") and method == "POST":
+            return FakeResponse(
+                {
+                    "candidates": [{"content": {"role": "model", "parts": [{"text": "ok"}]}}],
+                    "usageMetadata": {"totalTokenCount": 6},
+                },
+                headers={"X-HopBase-Cost-USD": "0.00005"},
+            )
+
+        raise AssertionError("Unexpected URL in mock: {} {}".format(method, url))
+
+
+def make_fake_openai_module():
+    mod = types.ModuleType("openai")
+
+    class FakeCompletions(object):
+        def create(self, **kwargs):
+            assert kwargs.get("model") == "deepseek-v4.1-flash-1017-sg"
+            assert kwargs.get("max_tokens") == 64
+            return types.SimpleNamespace(
+                choices=[types.SimpleNamespace(message=types.SimpleNamespace(content="ok"))],
+                usage=types.SimpleNamespace(cost_usd=0.00012345, cost=0.00084, currency="CNY"),
+            )
+
+    class OpenAI(object):
+        def __init__(self, api_key=None, base_url=None, **kwargs):
+            assert api_key == MOCK_KEY
+            assert base_url == "https://api.hop-base.com/v1"
+            self.chat = types.SimpleNamespace(completions=FakeCompletions())
+
+    mod.OpenAI = OpenAI
+    return mod
+
+
+def make_fake_anthropic_module():
+    mod = types.ModuleType("anthropic")
+
+    class FakeRawResponse(object):
+        def __init__(self):
+            self.headers = {"x-hopbase-cost-usd": "0.00042", "x-hopbase-cost": "0.002856"}
+
+        def parse(self):
+            return types.SimpleNamespace(
+                content=[types.SimpleNamespace(text="ok")],
+                usage=types.SimpleNamespace(cost_usd=0.00042, cost=0.002856, currency="CNY"),
+            )
+
+    class FakeWithRaw(object):
+        def create(self, **kwargs):
+            assert kwargs.get("max_tokens") == 1024
+            assert kwargs.get("model")
+            return FakeRawResponse()
+
+    class FakeMessages(object):
+        def __init__(self):
+            self.with_raw_response = FakeWithRaw()
+
+    class Anthropic(object):
+        def __init__(self, api_key=None, base_url=None, **kwargs):
+            assert api_key == MOCK_KEY
+            assert base_url == "https://api.hop-base.com", "Anthropic base_url must be root URL without /v1"
+            self.messages = FakeMessages()
+
+    mod.Anthropic = Anthropic
+    return mod
+
+
+def exec_python_snippet_mocked(code):
+    tree = ast.parse(code)
+    buf = io.StringIO()
+    net = MockUrlopen()
+    fake_modules = {
+        "openai": make_fake_openai_module(),
+        "anthropic": make_fake_anthropic_module(),
+    }
+    env = {
+        "HOPBASE_API_KEY": MOCK_KEY,
+        "ANTHROPIC_AUTH_TOKEN": MOCK_KEY,
+        "OPENAI_API_KEY": MOCK_KEY,
+    }
+    with mock.patch.dict(os.environ, env, clear=False), \
+         mock.patch.dict(sys.modules, fake_modules, clear=False), \
+         mock.patch.object(urllib.request, "urlopen", net), \
+         mock.patch.object(socket, "socket", forbid_network), \
+         mock.patch.object(socket, "create_connection", forbid_network), \
+         mock.patch.object(time, "sleep", lambda _s: None), \
+         contextlib.redirect_stdout(buf):
+        exec(compile(tree, "<snippet>", "exec"), {"__name__": "__main__"})
+    out = buf.getvalue()
+    assert MOCK_KEY not in out, "Mock key leaked to stdout!"
+    return out, net.calls
+
+
+def md_blocks(text, lang):
+    return re.findall(r"```" + lang + r"\s*\n([\s\S]*?)```", text)
+
+
+class MirrorAndManifestTests(unittest.TestCase):
+    def test_skill_copies_and_scripts_synced(self):
+        root_lines = SKILL_ROOT.read_text(encoding="utf-8").splitlines()
+        nest_lines = SKILL_NESTED.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(root_lines[1], "name: hopbase-api-skill")
+        self.assertEqual(nest_lines[1], "name: hopbase-api")
+        self.assertEqual(root_lines[0], nest_lines[0])
+        self.assertEqual(root_lines[2:], nest_lines[2:], "SKILL.md bodies must be identical after frontmatter name")
+
+        self.assertEqual(SCRIPT_ROOT.read_bytes(), SCRIPT_NESTED.read_bytes())
+        self.assertEqual((REPO_ROOT / "SECURITY.md").read_bytes(), (REPO_ROOT / "skills/hopbase-api/SECURITY.md").read_bytes())
+        self.assertTrue((REPO_ROOT / ".nojekyll").exists(), ".nojekyll required so GitHub Pages serves raw SKILL.md and scripts")
+
+        plugin = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(plugin["version"], "0.3.0")
+        self.assertEqual(plugin["homepage"], "https://detongz.github.io/hopbase-api-skill/")
+
+
+class LinkAndDisclosureTests(unittest.TestCase):
+    def test_no_forbidden_patterns_and_utm_links(self):
+        bad_home_inv = "hop-base.com" + "/?inv="
+        bad_dbl_login = "/" + "/login"
+        bad_login_user = "misha" + "netizen"
+        allowed_prefix = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign="
+
+        for p in REPO_ROOT.rglob("*"):
+            if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts:
+                continue
+            if ".test-tmp-" in p.name or ".snip-tmp-" in p.name:
+                continue
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            rel = str(p.relative_to(REPO_ROOT))
+            self.assertEqual(text.count(bad_home_inv), 0, "Forbidden home inv URL in " + rel)
+            self.assertEqual(text.count(bad_dbl_login), 0, "Forbidden double-slash login in " + rel)
+            self.assertEqual(text.count(bad_login_user), 0, "Forbidden login name literal in " + rel)
+            for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
+                self.assertTrue(url.startswith(allowed_prefix), "Bad referral URL in {}: {}".format(rel, url))
+
+        required_tokens = [
+            "kling-v4-5-preview",
+            "gpt-image-2.6-flare",
+            "gpt-image-2.6-sunburst",
+            "gemini-nano-banana-3",
+            "deepseek-v4.1-flash-1017-sg",
+            "Seedance 2.6",
+            "Veo",
+            "usage.cost_usd",
+            "$10 (~$10.67 w/ card fee)",
+            "referral commission",
+            "GET /v1/models",
+            "2026-12-25",
+        ]
+        for rel in ["SKILL.md", "skills/hopbase-api/SKILL.md", "README.md", "index.html"]:
+            t = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            for tok in required_tokens:
+                self.assertIn(tok, t, "{} missing required token {}".format(rel, tok))
+            self.assertNotIn('export ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
+
+        html_text = INDEX_HTML.read_text(encoding="utf-8")
+        self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
+        for mid in ["kling-v4-5-preview", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-nano-banana-3", "deepseek-v4.1-flash-1017-sg"]:
+            self.assertIn('data-skill-row="{}"'.format(mid), html_text)
+
+
+class MarkdownAndScriptSnippetTests(unittest.TestCase):
+    def test_python_ast_compile_and_mock_exec_all_markdown_snippets(self):
+        files = [SKILL_ROOT, SKILL_NESTED, README_PATH]
+        total_py = 0
+        for f in files:
+            text = f.read_text(encoding="utf-8")
+            pys = md_blocks(text, "python")
+            self.assertGreaterEqual(len(pys), 1)
+            for idx, code in enumerate(pys):
+                ast.parse(code)
+                out, calls = exec_python_snippet_mocked(code)
+                self.assertIn("usage.cost_usd", out, "Snippet {}#{} must print usage.cost_usd".format(f.name, idx))
+                # If it hits /v1/models only, verify $0 and zero POST calls
+                if calls and all(c[1].endswith("/v1/models") for c in calls):
+                    self.assertTrue(all(c[0] == "GET" for c in calls))
+                    self.assertIn("$0", out)
+                total_py += 1
+
+            for s in md_blocks(text, "bash"):
+                proc = subprocess.run(["bash", "-n"], input=s, text=True, capture_output=True)
+                self.assertEqual(proc.returncode, 0, "bash -n failed in {}: {}".format(f.name, proc.stderr))
+        self.assertGreaterEqual(total_py, 15)
+
+    def test_verify_script_ast_and_cli_offline_and_mocked_online(self):
+        ast.parse(SCRIPT_ROOT.read_text(encoding="utf-8"))
+
+        clean_env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": os.environ.get("HOME", "/tmp"),
+            "ANTHROPIC_BASE_URL": "https://api.hop-base.com",
+            "HOPBASE_API_KEY": MOCK_KEY,
+        }
+        p1 = subprocess.run([sys.executable, str(SCRIPT_ROOT), "--offline"], env=clean_env, capture_output=True, text=True)
+        self.assertEqual(p1.returncode, 0, p1.stderr + p1.stdout)
+        self.assertIn("Root base URL (no /v1)", p1.stdout)
+        self.assertIn("no VPN needed", p1.stdout)
+        self.assertNotIn(MOCK_KEY, p1.stdout)
+
+        bad_env = dict(clean_env, ANTHROPIC_BASE_URL="https://api.hop-base.com/v1")
+        p2 = subprocess.run([sys.executable, str(SCRIPT_ROOT), "--offline"], env=bad_env, capture_output=True, text=True)
+        self.assertEqual(p2.returncode, 1)
+        self.assertIn("/v1/v1/messages", p2.stdout)
+
+        # In-process --offline under hard socket kill switch: must make ZERO network calls
+        with mock.patch.object(socket, "socket", forbid_network), \
+             mock.patch.object(socket, "create_connection", forbid_network), \
+             mock.patch.object(urllib.request, "urlopen", forbid_network), \
+             mock.patch.dict(os.environ, clean_env, clear=True), \
+             mock.patch.object(sys, "argv", ["verify_hopbase_env.py", "--offline"]), \
+             contextlib.redirect_stdout(io.StringIO()) as buf_off:
+            with self.assertRaises(SystemExit) as cm_off:
+                runpy.run_path(str(SCRIPT_ROOT), run_name="__main__")
+            self.assertEqual(cm_off.exception.code, 0)
+        self.assertNotIn(MOCK_KEY, buf_off.getvalue())
+
+        # In-process online mock: GET /v1/models returns scoped IDs -> exit 0, $0 and usage.cost_usd notes printed
+        net = MockUrlopen()
+        with mock.patch.object(socket, "socket", forbid_network), \
+             mock.patch.object(socket, "create_connection", forbid_network), \
+             mock.patch.object(urllib.request, "urlopen", net), \
+             mock.patch.dict(os.environ, clean_env, clear=True), \
+             mock.patch.object(sys, "argv", ["verify_hopbase_env.py"]), \
+             contextlib.redirect_stdout(io.StringIO()) as buf_on:
+            with self.assertRaises(SystemExit) as cm_on:
+                runpy.run_path(str(SCRIPT_ROOT), run_name="__main__")
+            self.assertEqual(cm_on.exception.code, 0, buf_on.getvalue())
+        out_on = buf_on.getvalue()
+        self.assertEqual(len(net.calls), 1)
+        self.assertEqual(net.calls[0][0], "GET")
+        self.assertTrue(net.calls[0][1].endswith("/v1/models"))
+        self.assertIn("$0", out_on)
+        self.assertIn("usage.cost_usd", out_on)
+        self.assertIn("Seedance 2.6", out_on)
+        self.assertIn("Veo", out_on)
+        self.assertIn("IN SCOPE", out_on)
+        self.assertIn("NOT IN KEY SCOPE", out_on)
+        self.assertNotIn(MOCK_KEY, out_on)
+
+        # 401 online mock -> exit 1
+        def raise_401_err(req, timeout=None, **kwargs):
+            raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b'{"error":{"code":"invalid_api_key"}}'))
+        with mock.patch.object(socket, "socket", forbid_network), \
+             mock.patch.object(urllib.request, "urlopen", raise_401_err), \
+             mock.patch.dict(os.environ, clean_env, clear=True), \
+             mock.patch.object(sys, "argv", ["verify_hopbase_env.py"]), \
+             contextlib.redirect_stdout(io.StringIO()) as buf_401:
+            with self.assertRaises(SystemExit) as cm_401:
+                runpy.run_path(str(SCRIPT_ROOT), run_name="__main__")
+            self.assertEqual(cm_401.exception.code, 1)
+        self.assertIn("HTTP 401", buf_401.getvalue())
+        self.assertNotIn(MOCK_KEY, buf_401.getvalue())
+
+
+class PageSnippetAndFrontendTests(unittest.TestCase):
+    def run_node(self, args):
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, "node is required")
+        proc = subprocess.run([node_bin] + args, cwd=str(REPO_ROOT), capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        return proc.stdout
+
+    def test_frontend_pages_suite(self):
+        out = self.run_node(["tests/test_pages.js"])
+        self.assertIn("PASS test_pages.js", out)
+
+    def test_page_static_and_generated_python_ast_mock_and_curl_bash_n(self):
+        html = INDEX_HTML.read_text(encoding="utf-8")
+        m = re.search(r'<pre><code id="preflightPyBlock">([\s\S]*?)</code></pre>', html)
+        self.assertIsNotNone(m)
+        static_py = html_lib.unescape(m.group(1))
+        out, calls = exec_python_snippet_mocked(static_py)
+        self.assertIn("$0", out)
+        self.assertIn("usage.cost_usd", out)
+        self.assertTrue(all(c[0] == "GET" for c in calls))
+
+        # Static shell <pre> blocks (install / export / curl / python3) syntax-checked with bash -n
+        pre_blocks = re.findall(r"<pre><code(?:\s[^>]*)?>([\s\S]*?)</code></pre>", html)
+        shell_checked = 0
+        for raw_block in pre_blocks:
+            txt = html_lib.unescape(raw_block).strip()
+            if txt.startswith(("mkdir ", "export ", "curl ", "python3 ")):
+                proc = subprocess.run(["bash", "-n"], input=txt, text=True, capture_output=True)
+                self.assertEqual(proc.returncode, 0, "bash -n failed on static HTML block: " + proc.stderr + "\n" + txt)
+                shell_checked += 1
+        self.assertGreaterEqual(shell_checked, 6)
+
+        tmpdir = tempfile.mkdtemp(prefix=".snip-tmp-", dir=str(REPO_ROOT))
+        try:
+            dump_path = pathlib.Path(tmpdir) / "skill-snippets.json"
+            self.run_node(["tests/test_pages.js", "--dump-snippets", str(dump_path)])
+            items = json.loads(dump_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(items), 5)
+            for item in items:
+                ast.parse(item["python"])
+                out, calls = exec_python_snippet_mocked(item["python"])
+                self.assertIn("usage.cost_usd", out)
+                # cURL snippets pass bash syntax check without executing network
+                p = subprocess.run(["bash", "-n"], input=item["curl"], text=True, capture_output=True)
+                self.assertEqual(p.returncode, 0, p.stderr + "\n" + item["curl"])
+                json.dumps(item["payload"])
+                if item["kind"] == "kling45":
+                    self.assertIn("1.02941176", out)
+                    posts = [c for c in calls if c[0] == "POST"]
+                    self.assertEqual(len(posts), 1, "Must submit async video once only")
+                elif item["kind"] == "gpt_image":
+                    self.assertIn("0.01234567", out)
+                elif item["kind"] == "banana":
+                    self.assertIn("0.0336", out)
+                    self.assertIn("/assets-runtime/test.png", out)
+                elif item["kind"] == "deepseek":
+                    self.assertIn("0.00012345", out)
+        finally:
+            shutil.rmtree(tmpdir)
+
+
+if __name__ == "__main__":
+    unittest.main()

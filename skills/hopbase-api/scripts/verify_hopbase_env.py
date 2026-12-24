@@ -28,6 +28,17 @@ KEY_CANDIDATES = (
     "HOPBASE_GEMINI_API_KEY",
 )
 
+SPOTLIGHT_MODEL_IDS = (
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
+    "kling-v4-5-preview",
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
+    "gemini-nano-banana-3",
+    "deepseek-v4.1-flash-1017-sg",
+    "dreamina-seedance-2-5-260628",
+)
+
 
 def mask_secret(value):
     if not value:
@@ -44,7 +55,7 @@ def check_deepseek_offpeak_utc8():
     weekday = bj_now.weekday()  # 0=Mon .. 6=Sun
     hour = bj_now.hour
     is_peak = weekday < 5 and ((9 <= hour < 12) or (14 <= hour < 18))
-    window = "PEAK (full list rate)" if is_peak else "OFF-PEAK (50% half-price rate)"
+    window = "PEAK (full list rate $0.2941 in / $1.176 out)" if is_peak else "OFF-PEAK (50% half-price rate ~$0.1471 in / ~$0.5882 out)"
     return bj_now.strftime("%Y-%m-%d %H:%M UTC+8 (%a)"), window
 
 
@@ -60,8 +71,16 @@ def check_base_urls():
                     anth_base
                 )
             )
+        elif cleaned == "https://api.hop-base.com":
+            print("  [OK] Root base URL (no /v1) — correct for Claude Code direct HK/SG access (no VPN needed, live-tested 2026-12-25).")
+        elif "hop-base.com" in cleaned:
+            issues.append(
+                "ANTHROPIC_BASE_URL for hop-base.com should be https://api.hop-base.com (root, no path suffix); got {}.".format(
+                    anth_base
+                )
+            )
     else:
-        print("  ANTHROPIC_BASE_URL : (unset — recommended: https://api.hop-base.com)")
+        print("  ANTHROPIC_BASE_URL : (unset — recommended: https://api.hop-base.com, root URL without /v1, no VPN needed from HK/SG)")
 
     oai_base = os.environ.get("OPENAI_BASE_URL", "")
     if oai_base:
@@ -175,14 +194,28 @@ def main():
 
     models = payload.get("data", []) if isinstance(payload, dict) else []
     ids = sorted(m.get("id", "") for m in models if isinstance(m, dict) and m.get("id"))
+    id_set = set(ids)
     print("[OK] HTTP {} — {} model(s) enabled for ${}".format(status, len(ids), selected_var))
+    print("  Preflight cost: $0 (read-only GET /v1/models — zero generation tokens or tasks created).")
+    print("\nSpotlight / target model scope on this key:")
+    for mid in SPOTLIGHT_MODEL_IDS:
+        mark = "IN SCOPE" if mid in id_set else "NOT IN KEY SCOPE"
+        print("  {:<28} : {}".format(mid, mark))
+    print("  Note: HopBase does NOT list Seedance 2.6 or Google Veo in the 2026-12-25 live pricing catalog (never guess IDs).")
+    print("  Groups reminder: deepseek-v4.1-flash-1017-sg needs 'DeepSeek Singapore Data Center'; gpt-image-2.6-* needs 'GPT Image (all models)'.")
+
     if ids:
         preview = ids[:20]
-        print("  Sample model IDs:")
+        print("\n  Sample model IDs:")
         for mid in preview:
             print("    - " + mid)
         if len(ids) > 20:
             print("    ... and {} more".format(len(ids) - 20))
+
+    print("\nusage.cost_usd reconciliation reminder:")
+    print("  - Actual USD deducted is usage.cost_usd (CNY in usage.cost), NOT pre-run list estimates.")
+    print("  - Async tasks: read terminal GET /v1/video/tasks/{id} (or /api/v1/tasks/{id}, /v1/images/tasks?task_id=...) usage.cost_usd; absent while running; 0 on unbilled failures.")
+    print("  - Non-streaming chat/images/Anthropic: body usage.cost_usd and X-HopBase-Cost-USD header; streaming SSE omits both -> use console Usage CSV (official cost x discount / FX = charged).")
     return 1 if issues else 0
 
 
