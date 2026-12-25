@@ -4,23 +4,101 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HopBase API Skill — Claude Code HK/SG No-VPN Setup, $0 /v1/models Preflight &amp; 2026-12-25 Pricing</title>
-  <meta name="description" content="Installable Agent Skill (SKILL.md) for Claude Code, Codex CLI, Cursor and OpenCode: live-tested HK/SG no-VPN Claude Code root URL (no /v1), $0 GET /v1/models self-check, usage.cost_usd billing reconciliation, and 2026-12-25 live pricing for kling-v4-5-preview, gpt-image-2.6-flare/sunburst, gemini-nano-banana-3, and deepseek-v4.1-flash-1017-sg. Honest note: HopBase has no Seedance 2.6 or Veo.">
+  <meta name="description" content="Installable SKILL.md for Claude Code, Codex CLI, Cursor and OpenCode: HopBase HK/SG no-VPN setup, $0 /v1/models preflight, cost_usd audit and live pricing.">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="author" content="Detong Zhang">
+  <link rel="canonical" href="https://detongz.github.io/hopbase-api-skill/">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <meta property="og:title" content="HopBase API Skill — 2026-12-25 Live Models, $0 Preflight &amp; Claude Code HK/SG No-VPN Guide">
   <meta property="og:description" content="Verified SKILL.md + zero-dependency environment checker with 2026-12-25 pricing for Kling 4.5 Preview, GPT Image 2.6, Nano Banana 3 and DeepSeek SG, plus usage.cost_usd audit rules.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://detongz.github.io/hopbase-api-skill/">
-  <link rel="canonical" href="https://detongz.github.io/hopbase-api-skill/">
+  <meta property="og:site_name" content="HopBase API Skill">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://detongz.github.io/hopbase-api-skill/assets/icon.svg">
+  <meta property="og:image:alt" content="HopBase API Skill icon">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HopBase API Skill — Claude Code HK/SG No-VPN Setup &amp; $0 Preflight">
+  <meta name="twitter:description" content="Installable SKILL.md and zero-dependency checker for Claude Code, Codex CLI, Cursor and OpenCode integrating with HopBase AI Gateway.">
+  <meta name="twitter:image" content="https://detongz.github.io/hopbase-api-skill/assets/icon.svg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": ["WebApplication", "SoftwareApplication"],
     "name": "HopBase API Skill",
     "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "AI Coding Agent Skill",
     "operatingSystem": "Cross-platform",
+    "browserRequirements": "Requires JavaScript for interactive snippets and preflight; core setup instructions are readable without JavaScript",
+    "isAccessibleForFree": true,
     "url": "https://detongz.github.io/hopbase-api-skill/",
     "codeRepository": "https://github.com/detongz/hopbase-api-skill",
     "license": "https://opensource.org/licenses/MIT",
+    "author": {
+      "@type": "Person",
+      "name": "Detong Zhang",
+      "url": "https://github.com/detongz"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "One-line SKILL.md install for Claude Code, Codex CLI, Cursor and OpenCode",
+      "Claude Code Hong Kong / Singapore no-VPN root URL setup without /v1",
+      "$0 read-only GET /v1/models preflight with sessionStorage-only key handling",
+      "usage.cost_usd billing reconciliation and 2026-12-25 live model pricing snippets"
+    ],
     "description": "Installable Agent Skill (SKILL.md) and read-only environment checker for Claude Code, Codex CLI, Cursor and OpenCode integrating with HopBase AI Gateway, with $0 GET /v1/models preflight and usage.cost_usd billing reconciliation."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I install the HopBase API Skill for Claude Code, Codex CLI, Cursor, or OpenCode?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Download SKILL.md and scripts/verify_hopbase_env.py from the GitHub repository into your agent's skills/hopbase-api directory (for example ~/.claude/skills/hopbase-api/ for Claude Code or ~/.codex/skills/hopbase-api/ for Codex CLI). The skill and checker have zero external dependencies."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What HopBase base URL should Claude Code use from Hong Kong or Singapore?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Claude Code (Anthropic Messages API) connects directly without a VPN using the root address https://api.hop-base.com without a /v1 suffix, together with the environment variables shown in the guide. OpenAI-compatible SDKs use https://api.hop-base.com/v1."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I check which models my HopBase API key can access for $0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run a read-only GET https://api.hop-base.com/v1/models request with your Bearer key, either from the interactive preflight box on this page (key kept in sessionStorage only) or with python3 scripts/verify_hopbase_env.py. Listing models costs $0 and starts no generation task."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I verify actual HopBase API billing for each request?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reconcile spend against the terminal usage.cost_usd field in the response body and console Usage records, rather than estimating from list prices alone. usage.cost_usd is absent while an async task is still running and 0 on an unbilled failure."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does HopBase support Seedance 2.6 or Google Veo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. As of the 2026-12-25 live pricing snapshot, HopBase does not offer Seedance 2.6 or Google Veo. Supported video and image models include Kling 4.5 Preview (kling-v4-5-preview), Seedance 2.5, GPT Image 2.6 (flare and sunburst), and Gemini Nano Banana 3 (gemini-nano-banana-3); confirm availability for your key with GET /v1/models."
+        }
+      }
+    ]
   }
   </script>
   <style>
@@ -113,6 +191,7 @@
       <a href="./" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>HopBase API Skill</span><span class="badge badge-green">v0.3.0 · 2026-12-25</span></a>
       <nav class="nav" aria-label="Resources">
         <a href="./SKILL.md" target="_blank" rel="noopener">SKILL.md (raw)</a>
+        <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
         <a href="./plugin.json" target="_blank" rel="noopener">plugin.json</a>
         <a href="./SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>
         <a href="https://detongz.github.io/video-api-arena/" target="_blank" rel="noopener">Video API Arena</a>
