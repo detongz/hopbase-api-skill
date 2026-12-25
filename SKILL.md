@@ -5,7 +5,9 @@ description: Integrate, configure, and troubleshoot the HopBase Enterprise AI Ga
 
 # HopBase API Integration Skill
 
-Battle-tested integration contract for the **HopBase Enterprise AI Gateway** (`https://api.hop-base.com`).
+Technical integration and troubleshooting reference for the **HopBase Enterprise AI Gateway** (`https://api.hop-base.com`).
+
+> **Disclosure & requirements:** This skill is maintained by Detong Zhang, a community ecosystem partner of HopBase (a commercial AI gateway). Live API calls require your own existing HopBase account and API key; offline checks and documentation links can be read and run without signing up.
 
 **Verification stamp (`2026-12-25`):**
 - Live public pricing feed `GET https://api.hop-base.com/api/v1/models/pricing` fetched **`2026-12-25`** (`2026-12-25T00:58+08:00`).
@@ -394,7 +396,7 @@ Always branch on **HTTP status + machine error code** (`error.code` on OpenAI-co
 | Symptom / Status | Root Cause | Action |
 | --- | --- | --- |
 | **`401` `missing_api_key` / `invalid_api_key`** | Env var unset, whitespace/quotes in key, wrong header, key revoked, or `~/.claude/settings.json` overriding shell `ANTHROPIC_AUTH_TOKEN`. | Run `python3 scripts/verify_hopbase_env.py` ($0 read-only). Confirm key starts with `sk-` and check `~/.claude/settings.json` `env` block for stale overrides. |
-| **`402` `insufficient_quota`** | Account balance depleted **or** per-key spend cap reached. | Check both account balance and per-key quota at `https://api.hop-base.com/login` before topping up (minimum self-paid top-up preview `$10 (~$10.67 w/ card fee)` — see disclosure below). |
+| **`402` `insufficient_quota`** | Account balance depleted **or** per-key spend cap reached. | Check both account balance and per-key quota in the console at `https://api.hop-base.com/login` and via `GET /v1/usage`; stop retrying until the quota or billing limit is resolved. |
 | **`404` on `/v1/v1/messages`** | **`/v1` suffix trap on Claude Code / Anthropic:** `ANTHROPIC_BASE_URL` set to `https://api.hop-base.com/v1`. | Set `ANTHROPIC_BASE_URL=https://api.hop-base.com` (root URL). Works directly from HK/SG without VPN. |
 | **`404` on `/v1/api/v1/services/...`** | Base URL with `/v1` used for DashScope-native Wan 3.0 / HappyHorse paths. | Use base URL `https://api.hop-base.com` (no `/v1`) with `/api/v1/services/aigc/video-generation/video-synthesis`. |
 | **`404` `model_not_found`** | Model ID not in groups attached to this key, suffix stripped (`deepseek-v4.1-flash-1017` instead of `-1017-sg`), or protocol/group mismatch (Codex-only key calling `gpt-image-*`; DeepSeek China-only key calling `-sg`; Claude key calling `/v1/responses`; guessing `Seedance 2.6` or `Veo`). | Re-run **$0** `GET /v1/models` and pick an exact returned ID; add required group in console (`DeepSeek Singapore Data Center`, `GPT Image (all models)`, etc.); match endpoint to protocol. Never invent `seedance-2-6` or `veo-*` IDs. |
@@ -409,9 +411,9 @@ Always branch on **HTTP status + machine error code** (`error.code` on OpenAI-co
 
 ## Official References & Disclosure
 
-- Live public pricing feed: `GET https://api.hop-base.com/api/v1/models/pricing` · Human pricing page: https://hop-base.com/pricing (live snapshot verified `2026-12-25`)
-- Machine-readable contracts: https://hop-base.com/llms.txt (`Last updated: 2026-12-17`, re-checked `2026-12-25`) · https://hop-base.com/en/llms-full.txt (checked `2026-12-25`)
-- Claude Code setup docs: https://hop-base.com/en/docs/tools/claude-code (HK/SG direct root-URL no-VPN live-tested `2026-12-25`)
-- Companion live tools: [Video API Arena](https://detongz.github.io/video-api-arena/) (39 live video models) · [hopbase-api-skill live page](https://detongz.github.io/hopbase-api-skill/) · [AI Video Cost Calculator](https://detongz.github.io/video-api-cost-calculator/)
-- **Partner / referral sign-up link (disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_md — using this partner link may earn the maintainer a referral commission or credit from HopBase at no extra cost to you; your pricing and billing terms are unchanged, and all technical specs and list prices come from HopBase's official docs and public APIs. Standard sign-in without a referral code: https://api.hop-base.com/login (or use your existing account).
-- **Minimum top-up vs. generation charges (`$10 (~$10.67 w/ card fee)`)**: Per-token / per-second / per-image / per-clip generation charges are separate from account top-ups. If balance or approved test credits are insufficient (`402 insufficient_quota`), self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, **$10.67** charged for **$10** in credit) — in a Dec 23, 2026 card checkout preview. Amounts and payment methods vary by account — check the live top-up page (`https://api.hop-base.com/plugins/payment-epay/recharge`) before paying.
+- Machine-readable documentation: https://hop-base.com/llms.txt (`Last updated: 2026-12-17`, re-checked `2026-12-25`) · https://hop-base.com/en/llms-full.txt (checked `2026-12-25`)
+- Official documentation: https://hop-base.com/en/docs · Claude Code setup: https://hop-base.com/en/docs/tools/claude-code · Error codes: https://hop-base.com/en/docs/reference/errors · Rate limits: https://hop-base.com/en/docs/reference/limits
+- Console sign-in (standard URL, no referral parameters): https://api.hop-base.com/login
+- Execution and data boundary: [SECURITY.md](SECURITY.md)
+
+**Affiliation disclosure:** The author of this skill is a community ecosystem partner of HopBase (a commercial enterprise AI gateway). This skill contains only documentation, source, and standard console links, with neutral technical guidance derived from HopBase's official docs and public API responses.

@@ -1,29 +1,23 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hopbase-api-skill",
-  "version": "0.3.0",
-  "description": "Installable Agent Skill (SKILL.md), live preflight page, and zero-dependency env verifier for HopBase API across OpenAI SDKs, native Anthropic Messages / Claude Code (HK/SG direct no-VPN root URL), Gemini, DeepSeek V4.1 Flash SG (deepseek-v4.1-flash-1017-sg), GPT Image 2.6 (flare/sunburst), Nano Banana 3, and async video (Kling 4.5 Preview kling-v4-5-preview, Seedance 2.5, Wan 3.0, MiniMax H3), with $0 GET /v1/models preflight and usage.cost_usd reconciliation.",
-  "author": "Detong Zhang",
-  "homepage": "https://detongz.github.io/hopbase-api-skill/",
+  "version": "0.4.0",
+  "description": "Agent skill and zero-dependency offline/online environment verifier for integrating OpenAI, Anthropic Messages, Gemini, DeepSeek, and async video APIs through HopBase with preflight checks and cost_usd reconciliation.",
+  "author": {
+    "name": "Detong Zhang",
+    "url": "https://github.com/detongz"
+  },
   "repository": "https://github.com/detongz/hopbase-api-skill",
   "license": "MIT",
   "keywords": [
     "agent-skill",
     "anthropic-api",
     "claude-code",
-    "claude-code-hk-sg",
-    "codex",
-    "cursor",
-    "opencode",
-    "llm-gateway",
     "openai-compatible",
-    "seedance",
-    "kling-api",
-    "kling-v4-5-preview",
-    "gpt-image-2-6",
-    "nano-banana-3",
-    "deepseek-sg",
-    "wan-video"
+    "llm-gateway",
+    "deepseek",
+    "video-api",
+    "api-debugging"
   ],
   "extensions": {
     "com.openai": {

@@ -266,8 +266,12 @@ class MirrorAndManifestTests(unittest.TestCase):
         self.assertTrue((REPO_ROOT / ".nojekyll").exists(), ".nojekyll required so GitHub Pages serves raw SKILL.md and scripts")
 
         plugin = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], "0.3.0")
-        self.assertEqual(plugin["homepage"], "https://detongz.github.io/hopbase-api-skill/")
+        self.assertEqual(plugin["version"], "0.4.0")
+        self.assertNotIn("homepage", plugin)
+        self.assertIsInstance(plugin["author"], dict)
+        self.assertEqual(plugin["author"]["name"], "Detong Zhang")
+        self.assertEqual(plugin["author"]["url"], "https://github.com/detongz")
+        self.assertLessEqual(len(plugin["keywords"]), 10)
 
 
 class LinkAndDisclosureTests(unittest.TestCase):
@@ -290,7 +294,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
             for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
                 self.assertTrue(url.startswith(allowed_prefix), "Bad referral URL in {}: {}".format(rel, url))
 
-        required_tokens = [
+        technical_tokens = [
             "kling-v4-5-preview",
             "gpt-image-2.6-flare",
             "gpt-image-2.6-sunburst",
@@ -299,16 +303,33 @@ class LinkAndDisclosureTests(unittest.TestCase):
             "Seedance 2.6",
             "Veo",
             "usage.cost_usd",
-            "$10 (~$10.67 w/ card fee)",
-            "referral commission",
             "GET /v1/models",
             "2026-12-25",
         ]
         for rel in ["SKILL.md", "skills/hopbase-api/SKILL.md", "README.md", "index.html"]:
             t = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            for tok in required_tokens:
+            for tok in technical_tokens:
                 self.assertIn(tok, t, "{} missing required token {}".format(rel, tok))
             self.assertNotIn('export ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
+
+        for rel in ["README.md", "index.html"]:
+            t = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            for tok in ["$10 (~$10.67 w/ card fee)", "referral commission", "inv=d8cb8ays"]:
+                self.assertIn(tok, t, "{} missing disclosed external-page token {}".format(rel, tok))
+
+        plugin_text = PLUGIN_JSON.read_text(encoding="utf-8")
+        for rel in ["SKILL.md", "skills/hopbase-api/SKILL.md"]:
+            t = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn("partner of HopBase", t)
+            self.assertIn("[SECURITY.md](SECURITY.md)", t)
+            self.assertTrue((REPO_ROOT / rel).parent.joinpath("SECURITY.md").is_file())
+        for rel, t in [
+            ("SKILL.md", (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")),
+            ("skills/hopbase-api/SKILL.md", (REPO_ROOT / "skills/hopbase-api/SKILL.md").read_text(encoding="utf-8")),
+            ("plugin.json", plugin_text),
+        ]:
+            for forbidden in ["inv=", "utm_", "$10 (~$10.67 w/ card fee)", "$10.67", "card fee", "recharge", "payment-epay", "referral commission"]:
+                self.assertNotIn(forbidden, t, "{} must stay free of promo token {}".format(rel, forbidden))
 
         html_text = INDEX_HTML.read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
