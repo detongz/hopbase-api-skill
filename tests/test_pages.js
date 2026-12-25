@@ -197,6 +197,17 @@ async function runTests() {
     assert.strictEqual(bareMatches.length, 1, label + " must keep exactly 1 bare login backup link");
     const bareLine = text.split("\n").find((line) => /https:\/\/api\.hop-base\.com\/login(?![?/\w])/.test(line));
     assert(bareLine && bareLine.includes("clean link without referral code"), label + " backup link must be labeled clean link without referral code");
+    assert(text.includes("tab=register"), label + " must contain tab=register");
+    assert(text.includes("inv=d8cb8ays"), label + " must contain inv=d8cb8ays");
+    assert(text.includes("Check Terms → Google / GitHub 1-click"), label + " must show Check Terms hint");
+    if (label === "index.html") {
+      const m = text.match(/<a class="btn btn-primary" href="([^"]+)"[^>]*>Get a HopBase API key<\/a>/);
+      assert(m, "Main CTA button missing");
+      const u = new URL(decodeEntities(m[1]));
+      assert.strictEqual(u.searchParams.get("tab"), "register", "Main CTA must open register tab");
+      assert.strictEqual(u.searchParams.get("inv"), "d8cb8ays", "Main CTA must carry inv code");
+      assert.strictEqual(u.searchParams.get("utm_source"), "github", "Main CTA utm_source preserved");
+    }
   }
   assert(!jsCode.includes("localStorage"), "Inline script must never reference localStorage at all");
   assert.strictEqual(api.SPOTLIGHTS.length, 5);

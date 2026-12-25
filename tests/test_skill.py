@@ -279,7 +279,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
         bad_home_inv = "hop-base.com" + "/?inv="
         bad_dbl_login = "/" + "/login"
         bad_login_user = "misha" + "netizen"
-        allowed_prefix = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign="
+        allowed_prefix = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign="
 
         for p in REPO_ROOT.rglob("*"):
             if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts:
@@ -342,15 +342,25 @@ class LinkAndDisclosureTests(unittest.TestCase):
             self.assertNotIn(bad_dbl_login, text)
             bare = re.findall(r"https://api\.hop-base\.com/login(?![?/\w])", text)
             self.assertEqual(len(bare), 1, rel + " must keep exactly 1 clean backup login link")
+            self.assertIn("tab=register", text, rel + " missing tab=register")
+            self.assertIn("inv=d8cb8ays", text, rel + " missing inv=d8cb8ays")
+            self.assertIn("Check Terms → Google / GitHub 1-click", text, rel + " missing Check Terms hint")
             bare_lines = [
                 line for line in text.splitlines()
                 if re.search(r"https://api\.hop-base\.com/login(?![?/\w])", line)
             ]
             for line in bare_lines:
                 self.assertIn("clean link without referral code", line, rel + " backup link must be labeled")
+            import html as html_mod
+            import urllib.parse
             for href in re.findall(r'href="([^"]*login[^"]*)"', text):
-                if "inv=" not in href:
-                    self.assertEqual(href, "https://api.hop-base.com/login", rel + " unexpected login href " + href)
+                href_dec = html_mod.unescape(href)
+                if "inv=" not in href_dec:
+                    self.assertEqual(href_dec, "https://api.hop-base.com/login", rel + " unexpected login href " + href_dec)
+                else:
+                    qs = urllib.parse.parse_qs(urllib.parse.urlsplit(href_dec).query)
+                    self.assertEqual(qs.get("tab"), ["register"], href_dec)
+                    self.assertEqual(qs.get("inv"), ["d8cb8ays"], href_dec)
 
         html_text = INDEX_HTML.read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
