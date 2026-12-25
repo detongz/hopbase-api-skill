@@ -331,6 +331,27 @@ class LinkAndDisclosureTests(unittest.TestCase):
             for forbidden in ["inv=", "utm_", "$10 (~$10.67 w/ card fee)", "$10.67", "card fee", "recharge", "payment-epay", "referral commission"]:
                 self.assertNotIn(forbidden, t, "{} must stay free of promo token {}".format(rel, forbidden))
 
+    def test_display_pages_cta_keep_referral_code(self):
+        bad_home_inv = "hop-base.com" + "/?inv="
+        bad_dbl_login = "/" + "/login"
+        for rel in ["index.html", "README.md"]:
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("recharge", text.lower(), rel + " must not expose recharge path")
+            self.assertNotIn("payment-epay", text.lower(), rel + " must not expose payment-epay URL")
+            self.assertNotIn(bad_home_inv, text)
+            self.assertNotIn(bad_dbl_login, text)
+            bare = re.findall(r"https://api\.hop-base\.com/login(?![?/\w])", text)
+            self.assertEqual(len(bare), 1, rel + " must keep exactly 1 clean backup login link")
+            bare_lines = [
+                line for line in text.splitlines()
+                if re.search(r"https://api\.hop-base\.com/login(?![?/\w])", line)
+            ]
+            for line in bare_lines:
+                self.assertIn("clean link without referral code", line, rel + " backup link must be labeled")
+            for href in re.findall(r'href="([^"]*login[^"]*)"', text):
+                if "inv=" not in href:
+                    self.assertEqual(href, "https://api.hop-base.com/login", rel + " unexpected login href " + href)
+
         html_text = INDEX_HTML.read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
         for mid in ["kling-v4-5-preview", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-nano-banana-3", "deepseek-v4.1-flash-1017-sg"]:

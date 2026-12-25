@@ -186,6 +186,18 @@ async function runTests() {
   const env = loadPage();
   const { api, jsCode, byId, sessionStorage, localStorage, fetchCalls, fetchState } = env;
 
+  const readmeText = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  for (const pair of [["index.html", env.html], ["README.md", readmeText]]) {
+    const label = pair[0], text = pair[1];
+    assert(!text.toLowerCase().includes("recharge"), label + " must not contain recharge");
+    assert(!text.toLowerCase().includes("payment-epay"), label + " must not contain payment-epay");
+    assert(!text.includes("hop-base.com" + "/?inv="), label + " must not contain home inv URL");
+    assert(!text.includes("/" + "/login"), label + " must not contain double-slash login");
+    const bareMatches = text.match(/https:\/\/api\.hop-base\.com\/login(?![?/\w])/g) || [];
+    assert.strictEqual(bareMatches.length, 1, label + " must keep exactly 1 bare login backup link");
+    const bareLine = text.split("\n").find((line) => /https:\/\/api\.hop-base\.com\/login(?![?/\w])/.test(line));
+    assert(bareLine && bareLine.includes("clean link without referral code"), label + " backup link must be labeled clean link without referral code");
+  }
   assert(!jsCode.includes("localStorage"), "Inline script must never reference localStorage at all");
   assert.strictEqual(api.SPOTLIGHTS.length, 5);
   const ids = api.SPOTLIGHTS.map((m) => m.id).sort();
