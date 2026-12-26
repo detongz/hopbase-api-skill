@@ -4,7 +4,7 @@
 
 [Check model access before paying](https://detongz.github.io/hopbase-api-skill/#preflightH) · [Check your first payment](https://detongz.github.io/hopbase-api-skill/#first-payment) · [Troubleshoot a 402 after payment](https://detongz.github.io/hopbase-api-skill/#check-402)
 
-[Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_top_cta) · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you.
+[Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_top_cta). On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. I may earn a referral commission on qualifying purchases at no extra cost to you.
 
 [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 
@@ -219,7 +219,7 @@ node tests/test_pages.js
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (no credential logging, single read-only `$0` endpoint, `--offline` zero-network mode)
 - **Official HopBase Machine-Readable Contract**: https://hop-base.com/llms.txt · https://hop-base.com/en/llms-full.txt
 - **Official HopBase List Pricing**: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing (snapshot `2026-12-25`)
-- [Create a HopBase account (referral)](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=hopbase_api_skill) · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you. [Sign in with an existing account (clean link without referral code)](https://api.hop-base.com/login).
+- [Create a HopBase account (referral)](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=hopbase_api_skill). On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. I may earn a referral commission on qualifying purchases at no extra cost to you. [Sign in with an existing account (clean link without referral code)](https://api.hop-base.com/login).
 - [HopBase API documentation](https://hop-base.com/en/docs) · [Compare your first payment with actual usage](https://detongz.github.io/hopbase-api-skill/#first-payment)
 
 ## License

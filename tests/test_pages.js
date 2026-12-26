@@ -202,7 +202,7 @@ async function runTests() {
     assert(bareLine && bareLine.includes("clean link without referral code"), label + " backup link must be labeled clean link without referral code");
     assert(text.includes("tab=register"), label + " must contain tab=register");
     assert(text.includes("inv=d8cb8ays"), label + " must contain inv=d8cb8ays");
-    assert(text.includes("Check Terms → Google / GitHub 1-click"), label + " must show Check Terms hint");
+    assert(text.includes("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next."), label + " must show email and terms instructions");
     if (label === "index.html") {
       const m = text.match(/<a class="btn btn-primary" href="([^"]+)"[^>]*>Get a HopBase API key<\/a>/);
       assert(m, "Main CTA button missing");

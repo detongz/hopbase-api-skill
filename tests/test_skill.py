@@ -352,7 +352,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
             self.assertEqual(len(bare), 1, rel + " must keep exactly 1 clean backup login link")
             self.assertIn("tab=register", text, rel + " missing tab=register")
             self.assertIn("inv=d8cb8ays", text, rel + " missing inv=d8cb8ays")
-            self.assertIn("Check Terms → Google / GitHub 1-click", text, rel + " missing Check Terms hint")
+            self.assertIn("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", text, rel + " missing email and terms instructions")
             bare_lines = [
                 line for line in text.splitlines()
                 if re.search(r"https://api\.hop-base\.com/login(?![?/\w])", line)
