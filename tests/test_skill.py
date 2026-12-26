@@ -320,7 +320,9 @@ class LinkAndDisclosureTests(unittest.TestCase):
             backup = allowed_prefix.split("&utm_source=")[0]
             self.assertEqual(len(re.findall(re.escape(backup) + r'(?=["\)])', t)), 1)
             self.assertIn(allowed_prefix, t)
-            for tok in ["$10 (~$10.67 w/ card fee)", "referral commission", "inv=d8cb8ays", "quota.unlimited", "is_active", "/v1/usage", "#check-402"]:
+            for stale_quote in ["$10.67", "minimum top-up preview", "minimum deposit"]:
+                self.assertNotIn(stale_quote, t.lower(), rel)
+            for tok in ["https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card", "#first-payment", "order number", "amount to be credited", "Example only", "$7.60", "referral commission", "inv=d8cb8ays", "quota.unlimited", "is_active", "/v1/usage", "#check-402"]:
                 self.assertIn(tok, t, "{} missing disclosed external-page token {}".format(rel, tok))
 
         plugin_text = PLUGIN_JSON.read_text(encoding="utf-8")

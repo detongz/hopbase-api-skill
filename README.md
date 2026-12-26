@@ -2,7 +2,7 @@
 
 **Live Skill Page (GitHub Pages):** https://detongz.github.io/hopbase-api-skill/
 
-[Check model access before paying](https://detongz.github.io/hopbase-api-skill/#preflightH) · [Troubleshoot a 402 after payment](https://detongz.github.io/hopbase-api-skill/#check-402)
+[Check model access before paying](https://detongz.github.io/hopbase-api-skill/#preflightH) · [Check your first payment](https://detongz.github.io/hopbase-api-skill/#first-payment) · [Troubleshoot a 402 after payment](https://detongz.github.io/hopbase-api-skill/#check-402)
 
 [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_top_cta) · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you.
 
@@ -16,6 +16,14 @@ Use this skill in Claude Code, Codex CLI, Cursor or OpenCode. Check the model ID
 > There are **0** Seedance 2.6 model IDs and **0** `veo-*` model IDs in the live public pricing feed and official model matrix as of `2026-12-25`. Never guess `seedance-2-6-*` or `veo-*` IDs. ByteDance's latest Seedance on HopBase is **2.5** (`dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-260628-a`, and 2.5 Flash), and Kling's newest preview is **`kling-v4-5-preview`**. Discover exact key-scoped IDs with **$0** `GET https://api.hop-base.com/v1/models`.
 
 ---
+
+## How much of my payment can I spend?
+
+1. **Before paying**, [check the model ID](https://detongz.github.io/hopbase-api-skill/#preflightH) with your own key. If the model is missing, check access first.
+2. **At checkout**, compare the currency, fee, total due and amount to be credited for your payment method. Use your current quote. [Official payment steps](https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card)
+3. **After payment**, find the order number in your payment history and verify the credit. If it hasn’t posted, check the order status before paying again.
+
+**Example only** · An empty account receives $8.00 in credit. One settled $0.40 charge in Usage leaves **$7.60**. Any checkout fee is separate. If the request returned 402, check your limits below.
 
 ## Paid already and still getting a 402?
 
@@ -211,8 +219,8 @@ node tests/test_pages.js
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (no credential logging, single read-only `$0` endpoint, `--offline` zero-network mode)
 - **Official HopBase Machine-Readable Contract**: https://hop-base.com/llms.txt · https://hop-base.com/en/llms-full.txt
 - **Official HopBase List Pricing**: https://hop-base.com/pricing · https://api.hop-base.com/api/v1/models/pricing (snapshot `2026-12-25`)
-- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=hopbase_api_skill — transparently disclosed partner link: using it may earn the maintainer a referral commission or credit from HopBase at no extra cost to you; your pricing and billing terms are unchanged, and all technical specs and list prices come directly from HopBase's official docs and public APIs. Disclosure backup — clean link without referral code: https://api.hop-base.com/login (or use your existing account).
-- **Minimum Top-Up vs. Generation Charges (`$10 (~$10.67 w/ card fee)`)**: Per-token / per-second / per-image / per-clip generation charges are billed separately from account top-ups. If balance or approved test credits run out (`402 insufficient_quota`), self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, or **$10.67** charged for **$10** in credit) — in a Dec 23, 2026 card checkout preview. Amounts and payment methods vary by account; open your live top-up page in the console after [partner sign-in](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_topup_note) (or with your existing account) before paying.
+- [Create a HopBase account (referral)](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=hopbase_api_skill) · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you. [Sign in with an existing account (clean link without referral code)](https://api.hop-base.com/login).
+- [HopBase API documentation](https://hop-base.com/en/docs) · [Compare your first payment with actual usage](https://detongz.github.io/hopbase-api-skill/#first-payment)
 
 ## License
 

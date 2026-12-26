@@ -178,20 +178,24 @@
     .footer { margin-top: 30px; border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--text-muted); font-size: 0.83rem; }
     .toast { position: fixed; bottom: 18px; right: 18px; background: #10243d; border: 1px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
     .toast.show { opacity: 1; }
-    #install, #check-402, #preflightH { scroll-margin-top: 104px; }
-    #check-402 { font-size: .93rem; overflow-wrap: anywhere; }
-    #check-402 p { margin: 0 0 12px; }
+    #install, #first-payment, #check-402, #preflightH { scroll-margin-top: 104px; }
+    #first-payment, #check-402 { font-size: .93rem; overflow-wrap: anywhere; }
+    #first-payment p, #check-402 p { margin: 0 0 12px; }
     #check-402 pre, #check-402 pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
-    #check-402 ol { padding-left: 1.3em; margin: 0 0 12px; }
-    #check-402 li + li { margin-top: .55rem; }
-    #check-402 .notice { margin: 0; }
+    #first-payment ol, #check-402 ol { padding-left: 1.3em; margin: 0 0 12px; }
+    #first-payment li + li, #check-402 li + li { margin-top: .55rem; }
+    #first-payment .notice, #check-402 .notice { margin: 0; }
     #install pre, #install pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
     #install .grid-4 > div { min-width: 0; }
     #install .mono-sub { overflow-wrap: anywhere; }
     @media (max-width: 820px) {
       .topbar { position: static; }
-      #install, #check-402, #preflightH { scroll-margin-top: 12px; }
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      #install, #first-payment, #check-402, #preflightH { scroll-margin-top: 12px; }
+      .grid-2, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+      .code-header { flex-wrap: wrap; }
+      .panel, .hero, .footer { overflow-wrap: anywhere; }
+      .grid-2 pre, .grid-2 pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+      .badge, .btn { white-space: normal; }
       .panel, .card { padding: 14px; }
       .container { padding: 0 14px; }
     }
@@ -215,7 +219,7 @@
   <main class="container">
     <section class="hero">
       <h1>HopBase API Skill for coding agents</h1>
-      <p class="hero-sub"><a href="#install">Install</a> · <a href="#preflightH">Check model access before paying</a> · <a href="#check-402">Already paid and still getting a 402?</a></p>
+      <p class="hero-sub"><a href="#install">Install</a> · <a href="#preflightH">Check model access before paying</a> · <a href="#first-payment">Check your first payment</a> · <a href="#check-402">Paid but getting a 402?</a></p>
       <p class="hero-sub">
         Use Claude Code, Codex CLI, Cursor or OpenCode with HopBase. Check which models your key can use, fix setup errors and verify your first charge.
       </p>
@@ -232,10 +236,20 @@
         <span style="flex-basis:100%;font-size:0.8rem;color:var(--text-muted);">Check Terms → Google / GitHub 1-click</span>
         <span style="font-size:0.79rem;line-height:1.5;max-width:720px;">
           I may earn a referral commission on qualifying purchases through either link at no extra cost to you.
-          <code>GET /v1/models</code> self-check costs <strong>$0</strong>. Minimum top-up preview: <strong>$10 (~$10.67 w/ card fee)</strong> ($0.67 card fee in a Dec 23, 2026 card preview — check your console).
+          <code>GET /v1/models</code> self-check costs <strong>$0</strong>. Before adding funds, <a href="#first-payment">compare what you pay with the credit you receive</a>.
         </span>
         <span style="flex-basis:100%;font-size:.84rem;overflow-wrap:anywhere;"><a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays" target="_blank" rel="sponsored noopener">Backup registration link without campaign tags</a></span>
       </div>
+    </section>
+
+    <section class="panel" id="first-payment" aria-labelledby="payment-title">
+      <h2 class="panel-title" id="payment-title">How much of my payment can I spend?</h2>
+      <ol>
+        <li><strong>Before paying</strong> · <a href="#preflightH">Check your model ID</a> with your own key. If the model is missing, check access first.</li>
+        <li><strong>At checkout</strong> · In the console, choose a top-up amount and payment method. Compare the currency, fee, total due and amount to be credited. Use the figures on your screen. <a href="https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card">Official payment steps</a></li>
+        <li><strong>After payment</strong> · Find the order number in your payment history and verify the credit. If it hasn’t posted, check the order status before paying again.</li>
+      </ol>
+      <p class="notice info"><strong>Example only</strong> · Start with an empty account. A credit of $8.00 followed by one settled $0.40 charge in Usage leaves <strong>$7.60</strong>. Any checkout fee is separate. If the key still returns <a href="#check-402">HTTP 402, check its limits</a>.</p>
     </section>
 
     <section class="panel" id="check-402" aria-labelledby="quota-title">
@@ -468,7 +482,7 @@ python3 scripts/verify_hopbase_env.py --offline</code></pre>
     <div class="container">
       <div class="notice" style="margin-bottom:12px;">
         <strong>Sources &amp; Disclosure:</strong> Model IDs, list rates, and parameter bounds are taken from HopBase's live pricing feed (<a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">api.hop-base.com/api/v1/models/pricing</a>, fetched <code>2026-12-25</code>) and official docs (<a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">llms.txt</a>, <a href="https://hop-base.com/en/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>, checked <code>2026-12-25</code>). Actual spend must be reconciled with <code>usage.cost_usd</code> and console Usage records.<br>
-        <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_footer" target="_blank" rel="sponsored noopener">Partner / referral sign-up link (disclosed)</a> — if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you; prices are unchanged. Disclosure backup — clean link without referral code: <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">api.hop-base.com/login</a>. Minimum self-paid top-up preview (<strong>$10 (~$10.67 w/ card fee)</strong>, $10 credit + $0.67 card fee in a Dec 23, 2026 preview) varies by account — open the top-up page inside your console after <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_topup" target="_blank" rel="sponsored noopener">partner sign-in</a> (or use your existing account). Generation charges exclude deposits and card fees.
+        <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_footer" target="_blank" rel="sponsored noopener">Create a HopBase account (referral)</a> · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you. <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">Sign in with an existing account (clean link without referral code)</a>.
       </div>
       <div>Released under the <a href="./LICENSE" target="_blank" rel="noopener">MIT License</a> · Repo: <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">github.com/detongz/hopbase-api-skill</a></div>
     </div>
