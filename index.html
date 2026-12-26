@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HopBase API Skill — Claude Code HK/SG No-VPN Setup, $0 /v1/models Preflight &amp; 2026-12-25 Pricing</title>
+  <title>HopBase API Skill | Claude Code setup and HTTP 402 checks</title>
   <meta name="description" content="Installable SKILL.md for Claude Code, Codex CLI, Cursor and OpenCode: HopBase HK/SG no-VPN setup, $0 /v1/models preflight, cost_usd audit and live pricing.">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="author" content="Detong Zhang">
   <link rel="canonical" href="https://detongz.github.io/hopbase-api-skill/">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <meta property="og:title" content="HopBase API Skill — 2026-12-25 Live Models, $0 Preflight &amp; Claude Code HK/SG No-VPN Guide">
+  <meta property="og:title" content="HopBase API Skill | What to check after a 402">
   <meta property="og:description" content="Verified SKILL.md + zero-dependency environment checker with 2026-12-25 pricing for Kling 4.5 Preview, GPT Image 2.6, Nano Banana 3 and DeepSeek SG, plus usage.cost_usd audit rules.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://detongz.github.io/hopbase-api-skill/">
@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://detongz.github.io/hopbase-api-skill/assets/icon.svg">
   <meta property="og:image:alt" content="HopBase API Skill icon">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="HopBase API Skill — Claude Code HK/SG No-VPN Setup &amp; $0 Preflight">
+  <meta name="twitter:title" content="HopBase API Skill | Claude Code and quota checks">
   <meta name="twitter:description" content="Installable SKILL.md and zero-dependency checker for Claude Code, Codex CLI, Cursor and OpenCode integrating with HopBase AI Gateway.">
   <meta name="twitter:image" content="https://detongz.github.io/hopbase-api-skill/assets/icon.svg">
   <script type="application/ld+json">
@@ -178,7 +178,19 @@
     .footer { margin-top: 30px; border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--text-muted); font-size: 0.83rem; }
     .toast { position: fixed; bottom: 18px; right: 18px; background: #10243d; border: 1px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
     .toast.show { opacity: 1; }
+    #install, #check-402, #preflightH { scroll-margin-top: 104px; }
+    #check-402 { font-size: .93rem; overflow-wrap: anywhere; }
+    #check-402 p { margin: 0 0 12px; }
+    #check-402 pre, #check-402 pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #check-402 ol { padding-left: 1.3em; margin: 0 0 12px; }
+    #check-402 li + li { margin-top: .55rem; }
+    #check-402 .notice { margin: 0; }
+    #install pre, #install pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #install .grid-4 > div { min-width: 0; }
+    #install .mono-sub { overflow-wrap: anywhere; }
     @media (max-width: 820px) {
+      .topbar { position: static; }
+      #install, #check-402, #preflightH { scroll-margin-top: 12px; }
       .grid-2, .grid-4 { grid-template-columns: 1fr; }
       .panel, .card { padding: 14px; }
       .container { padding: 0 14px; }
@@ -188,7 +200,7 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="./" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>HopBase API Skill</span><span class="badge badge-green">v0.3.0 · 2026-12-25</span></a>
+      <a href="./" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>HopBase API Skill</span><span class="badge badge-green">Plugin 0.4.0 · main</span></a>
       <nav class="nav" aria-label="Resources">
         <a href="./SKILL.md" target="_blank" rel="noopener">SKILL.md (raw)</a>
         <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
@@ -202,11 +214,10 @@
 
   <main class="container">
     <section class="hero">
-      <h1>HopBase API Skill — Verified Agent Integration Contract &amp; $0 Preflight</h1>
+      <h1>HopBase API Skill for coding agents</h1>
+      <p class="hero-sub"><a href="#install">Install</a> · <a href="#preflightH">Check model access before paying</a> · <a href="#check-402">Already paid and still getting a 402?</a></p>
       <p class="hero-sub">
-        An installable <code>SKILL.md</code> and portable <code>plugin.json</code> for <strong>Claude Code, Codex CLI, Cursor, and OpenCode</strong> covering
-        OpenAI-compatible SDKs, Claude Code (direct from Hong Kong / Singapore, no VPN), Gemini, <code>deepseek-v4.1-flash-1017-sg</code>,
-        <code>gpt-image-2.6-flare</code> / <code>gpt-image-2.6-sunburst</code>, <code>gemini-nano-banana-3</code>, and async video including <code>kling-v4-5-preview</code> and Seedance 2.5 — with zero guessed model IDs.
+        Use Claude Code, Codex CLI, Cursor or OpenCode with HopBase. Check which models your key can use, fix setup errors and verify your first charge.
       </p>
       <div class="pills">
         <span class="pill">Live pricing synced: <strong>2026-12-25</strong></span>
@@ -220,30 +231,53 @@
         <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=skill_pages_cta" target="_blank" rel="sponsored noopener">Get a HopBase API key</a>
         <span style="flex-basis:100%;font-size:0.8rem;color:var(--text-muted);">Check Terms → Google / GitHub 1-click</span>
         <span style="font-size:0.79rem;line-height:1.5;max-width:720px;">
-          Disclosure: the partner link may earn the maintainer a referral commission or credit from HopBase at no extra cost to you (prices unchanged).
+          I may earn a referral commission on qualifying purchases through either link at no extra cost to you.
           <code>GET /v1/models</code> self-check costs <strong>$0</strong>. Minimum top-up preview: <strong>$10 (~$10.67 w/ card fee)</strong> ($0.67 card fee in a Dec 23, 2026 card preview — check your console).
         </span>
+        <span style="flex-basis:100%;font-size:.84rem;overflow-wrap:anywhere;"><a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays" target="_blank" rel="sponsored noopener">Backup registration link without campaign tags</a></span>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="installH">
+    <section class="panel" id="check-402" aria-labelledby="quota-title">
+      <h2 class="panel-title" id="quota-title">Why did my first request return 402 after I added funds?</h2>
+      <p>A payment can reach the account while the key still has a spending cap. Pause retries. Check that the payment posted to the account that owns the key.</p>
+      <div class="grid-2">
+        <div>
+          <p><strong>Check locally.</strong> Run this <a href="https://hop-base.com/en/docs/api-reference/usage">unbilled balance check</a> with the same key on your machine. Keep the key and response private.</p>
+          <pre><code id="usage-check">curl -sS https://api.hop-base.com/v1/usage \
+  -H "Authorization: Bearer ${HOPBASE_API_KEY:?Set the key locally}"</code></pre>
+          <p style="margin-top:12px;"><strong>Example only.</strong> An active key can show <code>balance: 8</code> with <code>quota.unlimited: false</code>. That can be $8 of quota left even when the shared account has no funds.</p>
+        </div>
+        <div>
+          <ol>
+            <li><strong>Check <code>is_active</code>.</strong> Even HTTP 200 can mean an inactive key. If false, resolve access first.</li>
+            <li><strong>Compare limits.</strong> Check the account balance and remaining key, member and department allowances. Adding funds won’t raise a fixed quota.</li>
+            <li><strong>Submitting video?</strong> In-flight tasks may reserve funds. Check existing tasks and Usage before trying again.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="notice info"><strong>Before another payment</strong> · Confirm an actual balance shortfall, the credited amount and fees. If the first payment is missing, check its status with support. A <a href="https://hop-base.com/en/docs/reference/errors">404</a> calls for a model or path check. For a 429, reduce concurrency and respect <code>Retry-After</code>.</p>
+    </section>
+
+    <section class="panel" id="install" aria-labelledby="installH">
       <h2 class="panel-title" id="installH"><span>1. One-Line Install (Claude Code · Codex CLI · Cursor · OpenCode)</span><span class="badge badge-cyan">Zero Dependencies</span></h2>
+      <p class="mono-sub">These commands download two files from this project’s GitHub Pages site. Review <a href="./SKILL.md">the skill</a> and <a href="./scripts/verify_hopbase_env.py">the verifier</a> first. Back up local edits before replacing the files.</p>
       <div class="grid-4">
         <div>
-          <div class="code-header"><strong>Claude Code</strong></div>
-          <pre><code>mkdir -p ~/.claude/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.claude/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.claude/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+          <div class="code-header"><strong>Claude Code</strong><button type="button" class="btn-mini" data-copy-install="install-0" aria-label="Copy Claude Code command">Copy</button></div>
+          <pre><code id="install-0">mkdir -p ~/.claude/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.claude/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.claude/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
         </div>
         <div>
-          <div class="code-header"><strong>Codex CLI</strong></div>
-          <pre><code>mkdir -p ~/.codex/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.codex/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.codex/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+          <div class="code-header"><strong>Codex CLI</strong><button type="button" class="btn-mini" data-copy-install="install-1" aria-label="Copy Codex CLI command">Copy</button></div>
+          <pre><code id="install-1">mkdir -p ~/.codex/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.codex/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.codex/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
         </div>
         <div>
-          <div class="code-header"><strong>Cursor (project-scoped)</strong></div>
-          <pre><code>mkdir -p .cursor/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o .cursor/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o .cursor/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+          <div class="code-header"><strong>Cursor (project-scoped)</strong><button type="button" class="btn-mini" data-copy-install="install-2" aria-label="Copy Cursor (project-scoped) command">Copy</button></div>
+          <pre><code id="install-2">mkdir -p .cursor/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o .cursor/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o .cursor/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
         </div>
         <div>
-          <div class="code-header"><strong>OpenCode</strong></div>
-          <pre><code>mkdir -p ~/.config/opencode/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.config/opencode/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.config/opencode/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
+          <div class="code-header"><strong>OpenCode</strong><button type="button" class="btn-mini" data-copy-install="install-3" aria-label="Copy OpenCode command">Copy</button></div>
+          <pre><code id="install-3">mkdir -p ~/.config/opencode/skills/hopbase-api/scripts &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.config/opencode/skills/hopbase-api/SKILL.md &amp;&amp; curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.config/opencode/skills/hopbase-api/scripts/verify_hopbase_env.py</code></pre>
         </div>
       </div>
       <div class="mono-sub">Bundled plugin directory layout (<a href="./skills/hopbase-api/SKILL.md" target="_blank" rel="noopener">skills/hopbase-api/SKILL.md</a> + <code>scripts/</code> + <code>SECURITY.md</code>) is also in the repo and matches root files except frontmatter <code>name: hopbase-api</code>.</div>
@@ -736,10 +770,22 @@ python3 scripts/verify_hopbase_env.py --offline</code></pre>
         if (!res.ok) {
           const code = (data && data.error && (data.error.code || data.error.type)) || ("HTTP_" + res.status);
           $("skillKeyStatus").innerHTML = `<span style="color:var(--red);">Preflight failed: HTTP ${res.status} (${esc(code)}) — $0 spent, no generation task called.</span>`;
-          $("skillScopeResult").innerHTML = `<div class="notice warn">On 401 check key validity and <code>~/.claude/settings.json</code> overrides; on 402 check balance and per-key cap. Never paste keys into chat or public issues.</div>`;
+          const tip = {
+            401: "Check key validity and <code>~/.claude/settings.json</code> overrides.",
+            402: 'Pause retries. <a href="#check-402">Check account credit, quotas and video reservations before paying again.</a>',
+            403: "Check account status and access to the selected group with your administrator.",
+            404: "Check the base URL, request path and model group.",
+            429: "Lower concurrency and wait for Retry-After before trying again."
+          }[res.status] || 'See the <a href="https://hop-base.com/en/docs/reference/errors">error guide</a>.';
+          $("skillScopeResult").innerHTML = `<div class="notice warn">${tip} Never paste keys into chat or public issues.</div>`;
           return;
         }
-        const ids = Array.isArray(data.data) ? data.data.map((x) => x && x.id).filter(Boolean) : [];
+        if (!data || !Array.isArray(data.data)) {
+          $("skillKeyStatus").textContent = "Model access unknown. The response did not contain a model list.";
+          $("skillScopeResult").textContent = "Check the endpoint and response format before paying.";
+          return;
+        }
+        const ids = data.data.map((x) => x && x.id).filter(Boolean);
         const idSet = new Set(ids);
         const checkList = [
           "claude-sonnet-5-6",
@@ -777,6 +823,9 @@ python3 scripts/verify_hopbase_env.py --offline</code></pre>
     }
 
     function bind() {
+      document.querySelectorAll("[data-copy-install]").forEach((btn) => {
+        btn.addEventListener("click", () => copyText($(btn.dataset.copyInstall).textContent, "Copied install command"));
+      });
       $("skillRunCheckBtn").addEventListener("click", runSkillPreflight);
       $("skillClearKeyBtn").addEventListener("click", clearSkillKey);
       $("sTabPython").addEventListener("click", () => setTab("python"));

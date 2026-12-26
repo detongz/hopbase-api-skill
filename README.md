@@ -2,11 +2,13 @@
 
 **Live Skill Page (GitHub Pages):** https://detongz.github.io/hopbase-api-skill/
 
-**Get a HopBase API key:** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_top_cta
+[Check model access before paying](https://detongz.github.io/hopbase-api-skill/#preflightH) · [Troubleshoot a 402 after payment](https://detongz.github.io/hopbase-api-skill/#check-402)
 
-Check Terms → Google / GitHub 1-click
+[Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=readme_top_cta) · Check Terms → Google / GitHub 1-click. I may earn a referral commission on qualifying purchases at no extra cost to you.
 
-An installable **Agent Skill** (plus portable Agent Plugins 1.0.0 [`plugin.json`](plugin.json) and bundled plugin directory [`skills/hopbase-api/`](skills/hopbase-api/)) for **Claude Code**, **Codex CLI**, **Cursor**, and **OpenCode** that teaches coding agents how to integrate, verify, and troubleshoot the [HopBase Enterprise AI Gateway](https://hop-base.com/pricing) — covering **OpenAI Responses / Chat Completions**, **Anthropic Messages & Claude Code (live-tested HK / Singapore, no VPN, root URL without `/v1`)**, **Google Gemini**, **DeepSeek V4.1 Flash** (including Singapore `deepseek-v4.1-flash-1017-sg`), **GPT Image 2.6 (`gpt-image-2.6-flare` / `gpt-image-2.6-sunburst`)**, **Nano Banana 3 (`gemini-nano-banana-3`)**, and async **Kling 4.5 Preview (`kling-v4-5-preview`)**, **Kling 4.0 / 3.0**, **Seedance 2.5 / 2.0**, **Alibaba Wan 3.0 / HappyHorse 1.1**, and **MiniMax Hailuo H3** video APIs — with zero hallucinated model IDs or endpoint bugs, $0 preflight checks, and `usage.cost_usd` billing reconciliation.
+[Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
+
+Use this skill in Claude Code, Codex CLI, Cursor or OpenCode. Check the model IDs available to your key, fix a wrong base URL and reconcile the first paid request against `usage.cost_usd`. See the [plugin manifest](plugin.json) and [bundled skill](skills/hopbase-api/).
 
 *Last verified: **2026-12-25** — live pricing API (`https://api.hop-base.com/api/v1/models/pricing`) fetched `2026-12-25`; [`llms.txt`](https://hop-base.com/llms.txt) (`Last updated: 2026-12-17`) and [`llms-full.txt`](https://hop-base.com/en/llms-full.txt) re-checked `2026-12-25`; Claude Code from HK/SG without VPN live-tested `2026-12-25`.*
 
@@ -15,30 +17,47 @@ An installable **Agent Skill** (plus portable Agent Plugins 1.0.0 [`plugin.json`
 
 ---
 
+## Paid already and still getting a 402?
+
+Pause retries. Check that the payment reached the account owning your key. Run this [unbilled check](https://hop-base.com/en/docs/api-reference/usage) locally with that same key. Keep both the key and output private.
+
+```bash
+curl -sS https://api.hop-base.com/v1/usage \
+  -H "Authorization: Bearer ${HOPBASE_API_KEY:?Set the key locally}"
+```
+
+- **HTTP 200 with `is_active: false`** means access needs attention before spending.
+- **Example** · If `quota.unlimited` is false, `balance: 8` can mean $8 of key quota remains while the account balance is zero. Compare account credit with key, member and department limits. Adding funds won’t raise a fixed cap.
+- **Video jobs** can reserve credit while running. Check existing tasks before resubmitting. If your payment hasn’t posted, verify its status before paying again.
+
+[HopBase error guide](https://hop-base.com/en/docs/reference/errors) · 404 calls for a path or model check. For 429, lower concurrency and follow `Retry-After`.
+
 ## One-Line Install
+
+Each command downloads two files from this project’s GitHub Pages site. Review [SKILL.md](SKILL.md) and [the verifier](scripts/verify_hopbase_env.py) first. Back up any local edits before replacing those files.
 
 ### Claude Code
 
 ```bash
-mkdir -p ~/.claude/skills/hopbase-api/scripts && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.claude/skills/hopbase-api/SKILL.md && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.claude/skills/hopbase-api/scripts/verify_hopbase_env.py
+mkdir -p ~/.claude/skills/hopbase-api/scripts && curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.claude/skills/hopbase-api/SKILL.md && curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.claude/skills/hopbase-api/scripts/verify_hopbase_env.py
 ```
 
 ### Codex CLI
 
 ```bash
-mkdir -p ~/.codex/skills/hopbase-api/scripts && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.codex/skills/hopbase-api/SKILL.md && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.codex/skills/hopbase-api/scripts/verify_hopbase_env.py
+mkdir -p ~/.codex/skills/hopbase-api/scripts && curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.codex/skills/hopbase-api/SKILL.md && curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.codex/skills/hopbase-api/scripts/verify_hopbase_env.py
 ```
 
 ### Cursor (Project-Scoped)
 
 ```bash
-mkdir -p .cursor/skills/hopbase-api/scripts && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o .cursor/skills/hopbase-api/SKILL.md && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o .cursor/skills/hopbase-api/scripts/verify_hopbase_env.py
+mkdir -p .cursor/skills/hopbase-api/scripts && curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o .cursor/skills/hopbase-api/SKILL.md && curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o .cursor/skills/hopbase-api/scripts/verify_hopbase_env.py
 ```
 
 ### OpenCode
 
 ```bash
-mkdir -p ~/.config/opencode/skills/hopbase-api/scripts && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/SKILL.md -o ~/.config/opencode/skills/hopbase-api/SKILL.md && curl -fsSL https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/scripts/verify_hopbase_env.py -o ~/.config/opencode/skills/hopbase-api/scripts/verify_hopbase_env.py
+mkdir -p ~/.config/opencode/skills/hopbase-api/scripts && curl -fsSL https://detongz.github.io/hopbase-api-skill/SKILL.md -o ~/.config/opencode/skills/hopbase-api/SKILL.md && curl -fsSL https://detongz.github.io/hopbase-api-skill/scripts/verify_hopbase_env.py -o ~/.config/opencode/skills/hopbase-api/scripts/verify_hopbase_env.py
 ```
 
 Raw `SKILL.md` (also served verbatim via GitHub Pages `.nojekyll`): https://detongz.github.io/hopbase-api-skill/SKILL.md

@@ -119,11 +119,14 @@ function createSandbox(html) {
     if (fetchState.mode === "throw") {
       throw new Error("mock network failure");
     }
-    if (fetchState.mode === "401") {
+    if (fetchState.mode === "malformed") {
+      return {ok: true, status: 200, json: async () => ({unexpected: true})};
+    }
+    if (["401","402","403","404","429"].includes(fetchState.mode)) {
       return {
         ok: false,
-        status: 401,
-        json: async () => ({ error: { code: "invalid_api_key", message: "bad key" } }),
+        status: Number(fetchState.mode),
+        json: async () => ({ error: { code: "mock_error", message: "mock rejection" } }),
       };
     }
     return {
@@ -209,6 +212,15 @@ async function runTests() {
       assert.strictEqual(u.searchParams.get("utm_source"), "github", "Main CTA utm_source preserved");
     }
   }
+  for (let i = 0; i < 4; i++) {
+    const id = "install-" + i;
+    const command = byId[id].textContent;
+    assert(env.html.includes('data-copy-install="' + id + '"'));
+    assert(readmeText.includes(command));
+    for (const path of ["SKILL.md", "scripts/verify_hopbase_env.py"]) {
+      assert(command.includes("curl -fsSL https://detongz.github.io/hopbase-api-skill/" + path + " -o "));
+    }
+  }
   assert(!jsCode.includes("localStorage"), "Inline script must never reference localStorage at all");
   assert.strictEqual(api.SPOTLIGHTS.length, 5);
   const ids = api.SPOTLIGHTS.map((m) => m.id).sort();
@@ -280,6 +292,19 @@ async function runTests() {
   assert(byId.skillKeyStatus.innerHTML.includes("$0"));
   assert(byId.skillKeyStatus.innerHTML.includes("$0 spent, no generation task called"));
 
+  for (const [mode, hint] of [["402","#check-402"], ["403","administrator"],
+                              ["404","model group"], ["429","Retry-After"]]) {
+    fetchState.mode = mode;
+    const previous = fetchCalls.length;
+    await api.runSkillPreflight();
+    assert.strictEqual(fetchCalls.length, previous + 1, "no second request");
+    assert(byId.skillScopeResult.innerHTML.includes(hint), mode);
+    assert(!byId.skillScopeResult.innerHTML.includes("sk-skill-secret-998877"));
+  }
+  fetchState.mode = "malformed";
+  await api.runSkillPreflight();
+  assert(byId.skillKeyStatus.textContent.includes("unknown"));
+  assert(!jsCode.includes("/v1/usage"), "quota check is terminal-only");
   // Preflight network error
   fetchState.mode = "throw";
   await api.runSkillPreflight();
@@ -288,7 +313,7 @@ async function runTests() {
   api.clearSkillKey();
   assert.strictEqual(sessionStorage.getItem("hopbase_skill_preflight_key"), null);
 
-  process.stdout.write("PASS test_pages.js: 5 spotlight models x 3 snippet formats, tabs, $0 preflight mock (200/401/network error), sessionStorage-only key\n");
+  process.stdout.write("PASS test_pages.js: 5 spotlight models x 3 snippet formats, tabs, $0 preflight mock (200/malformed/401/402/403/404/429/network error), sessionStorage-only key\n");
 }
 
 function dumpSnippets(outPath) {

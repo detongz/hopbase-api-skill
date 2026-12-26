@@ -292,6 +292,9 @@ class LinkAndDisclosureTests(unittest.TestCase):
             self.assertEqual(text.count(bad_dbl_login), 0, "Forbidden double-slash login in " + rel)
             self.assertEqual(text.count(bad_login_user), 0, "Forbidden login name literal in " + rel)
             for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
+                if rel in ("README.md", "index.html") and url == allowed_prefix.split("&utm_source=")[0]:
+                    self.assertIn("Backup registration link without campaign tags", text)
+                    continue
                 self.assertTrue(url.startswith(allowed_prefix), "Bad referral URL in {}: {}".format(rel, url))
 
         technical_tokens = [
@@ -314,7 +317,10 @@ class LinkAndDisclosureTests(unittest.TestCase):
 
         for rel in ["README.md", "index.html"]:
             t = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            for tok in ["$10 (~$10.67 w/ card fee)", "referral commission", "inv=d8cb8ays"]:
+            backup = allowed_prefix.split("&utm_source=")[0]
+            self.assertEqual(len(re.findall(re.escape(backup) + r'(?=["\)])', t)), 1)
+            self.assertIn(allowed_prefix, t)
+            for tok in ["$10 (~$10.67 w/ card fee)", "referral commission", "inv=d8cb8ays", "quota.unlimited", "is_active", "/v1/usage", "#check-402"]:
                 self.assertIn(tok, t, "{} missing disclosed external-page token {}".format(rel, tok))
 
         plugin_text = PLUGIN_JSON.read_text(encoding="utf-8")
