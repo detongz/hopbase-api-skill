@@ -13,13 +13,14 @@ HopBase exposes dedicated **US Data Center** IDs (`-us`) for DeepSeek and GLM al
 | Model ID | Group | Official List Price (USD / 1M tokens: In / Cached / Out) | Context Window |
 |---|---|---|---|
 | `deepseek-v4.1-flash-us` | DeepSeek US Data Center | **$0.283** / **$0.028** / **$1.131** | 1M (image input supported) |
+| `deepseek-v4-flash-us` | DeepSeek US Data Center | **$0.424** / **$0.042** / **$1.272** | 1M |
 | `deepseek-v4-pro-us` | DeepSeek US Data Center | **$1.272** / **$0.127** / **$3.816** | 1M |
 | `glm-5.3-us` | GLM US Data Center | **$1.131** / **$0.283** / **$3.957** | 1M |
 | `glm-5.2-us` | GLM US Data Center | **$1.10** / **$0.275** / **$3.851** | 1M |
 | `claude-opus-5-6` | Claude | **$4.00** / **$0.20** / **$20.00** | 1M |
 | `claude-sonnet-5-6` | Claude | **$2.00** / **$0.10** / **$10.00** | 1M |
 
-*The `-us` suffix is part of the model ID — do not strip or rename it. Confirm exact access on your key with `$0` `GET https://api.hop-base.com/v1/models`.*
+*The `-us` suffix is part of the model ID — do not strip or rename it. Confirm exact access on your key with a free `GET https://api.hop-base.com/v1/models` call.*
 
 ## Claude Code Configuration (`-us` Models with Full 1M Context)
 
