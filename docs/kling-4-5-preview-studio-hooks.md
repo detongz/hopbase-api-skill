@@ -2,7 +2,7 @@
 
 *Verified against HopBase live public pricing API (`GET https://api.hop-base.com/api/v1/models/pricing`) and official Kling docs (`https://hop-base.com/en/docs/models/kling-v4-5-preview`) on 2026-12-29.*
 
-> **Disclosure:** Partner referral links below carry no extra cost to you; actual billed spend equals the official USD list price multiplied by your API key's group multiplier and is reconciled in `usage.cost_usd` once a task completes.
+> **Disclosure:** Partner referral links below carry no extra cost to you; actual billed spend equals the official USD list price is reconciled in `usage.cost_usd` once a task completes.
 
 ## Why studios use `kling-v4-5-preview` for ad hook testing
 
@@ -15,7 +15,7 @@ When a client approves the final product packshot, testing three different openi
 - Prepare both frames in **9:16** for vertical ads — with input frames, the output follows the input image's aspect ratio (`aspect_ratio` is ignored).
 - Draft in **`480p` ($0.0588/s official list)** to validate pacing, then re-run only the winning hook at **`1080p` ($0.2206/s official list)**.
 
-## 2026-12-29 Official List Pricing Comparison (USD, before group multiplier)
+## 2026-12-29 Official List Pricing Comparison (Official USD List Prices)
 
 Confirm exact models available to your key first with `$0` `GET https://api.hop-base.com/v1/models`.
 
