@@ -2,7 +2,7 @@
 
 *Verified against HopBase live public pricing API (`GET https://api.hop-base.com/api/v1/models/pricing`) and official docs (`https://hop-base.com/en/docs/protocols/us-region`, `https://hop-base.com/llms.txt`) on 2026-12-29.*
 
-> **Disclosure:** Partner referral links below carry no extra cost to you. Official prices below are USD list prices per 1M tokens before your API key's group multiplier.
+> **Disclosure:** Partner referral links below carry no extra cost to you. Official prices below are USD list prices per 1M tokens fetched from HopBase's public pricing endpoint (enterprise volume billing is handled via HopBase sales).
 
 ## Why Prompt Cache Hit Rates Decide Your Real Agent Bill
 
