@@ -39,5 +39,7 @@ Yes. HopBase publishes the official read-only Streamable HTTP MCP server at http
 
 ## Quick Start
 
-- Create an account (partner referral link, no extra cost): https://api.hop-base.com/login?tab=register&inv=d8cb8ays
-- Interactive Video API Cost Calculator: https://detongz.github.io/video-api-cost-calculator/
+- **Create a HopBase account (partner referral link — same price for you, supports our testing):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=faq&utm_campaign=hopbase_technical_faq
+  - On **Create account**, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select **Next**. (To sign in with Google or GitHub instead, select **Login** at the bottom of the page, review and check the terms box, then choose your provider.)
+- **Backup link without campaign tags:** https://api.hop-base.com/login?tab=register&inv=d8cb8ays
+- **Interactive Video API Cost Calculator:** https://detongz.github.io/video-api-cost-calculator/
