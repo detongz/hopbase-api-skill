@@ -2,6 +2,8 @@
 
 **Live Skill Page (GitHub Pages):** https://detongz.github.io/hopbase-api-skill/
 
+**Kling 4.5 Anime Director** · [Connect the upstream prompt Skill by @nanyuan0412](docs/kling45-anime-director.md) · [Preview a 480p draft offline with Python](templates/kling45-anime-director/run_kling45.py). Paid submission requires your key and `--execute`.
+
 **DeepSeek Harness (`dsh`)** · [Check model IDs and fix 401/404 errors](docs/deepseek-harness.md) · [Copy `settings.yaml` for DeepSeek, GLM and Claude](templates/dsh/settings.yaml)
 
 [Check model access before paying](https://detongz.github.io/hopbase-api-skill/#preflightH) · [Check your first payment](https://detongz.github.io/hopbase-api-skill/#first-payment) · [Troubleshoot a 402 after payment](https://detongz.github.io/hopbase-api-skill/#check-402) · [T3 Code / Alma / Orca Claude Code failover guide](docs/t3code-alma-orca-claude-code.md) · [Kling 4.5 Preview 3-hook ad workflow](docs/kling-4-5-preview-studio-hooks.md) · [US-Region DeepSeek/GLM & prompt cache guide](docs/us-region-deepseek-glm-prompt-cache.md) · [Technical FAQ (models, billing & MCP)](docs/FAQ.md)

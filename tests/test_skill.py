@@ -285,6 +285,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
         doc_campaigns = {
             "docs/FAQ.md": ("faq", "hopbase_technical_faq"),
             "docs/deepseek-harness.md": ("repo", "dsh_2027"),
+            "docs/kling45-anime-director.md": ("skill", "kling45_anime_director"),
             "docs/kling-4-5-preview-studio-hooks.md": ("repo", "kling45_studio_hooks"),
             "docs/t3code-alma-orca-claude-code.md": ("guide", "t3code_alma_orca_failover"),
             "docs/us-region-deepseek-glm-prompt-cache.md": ("repo", "us_region_prompt_cache"),
@@ -390,6 +391,93 @@ class LinkAndDisclosureTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
         for mid in ["kling-v4-5-preview", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-nano-banana-3", "deepseek-v4.1-flash-1017-sg"]:
             self.assertIn('data-skill-row="{}"'.format(mid), html_text)
+
+
+class KlingRunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.main = runpy.run_path(str(REPO_ROOT / "templates/kling45-anime-director/run_kling45.py"))["main"]
+        self.net = MockUrlopen()
+        self.output = io.StringIO()
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(contextlib.redirect_stdout(self.output))
+        stack.enter_context(contextlib.redirect_stderr(self.output))
+        stack.enter_context(mock.patch.dict(os.environ, {"HOPBASE_API_KEY": MOCK_KEY}, clear=True))
+        stack.enter_context(mock.patch.object(socket, "socket", forbid_network))
+        stack.enter_context(mock.patch.object(time, "sleep"))
+        stack.enter_context(mock.patch.dict(
+            self.main.__globals__, {"build_opener": lambda *_: types.SimpleNamespace(open=self.net)}))
+
+    def test_preview_cost_and_redaction(self):
+        self.assertEqual(self.main(["--prompt", "纸船 " + MOCK_KEY, "--duration", "30",
+                                    "--first-frame", "https://img.example/frame?sig=private"]), 0)
+        self.assertIn("$1.76460 USD", self.output.getvalue())
+        self.assertIn('"resolution": "480p"', self.output.getvalue())
+        self.assertNotIn("private", self.output.getvalue())
+        self.assertNotIn(MOCK_KEY, self.output.getvalue())
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT) as directory:
+            shot = pathlib.Path(directory) / "shot.txt"
+            shot.write_text("雨停了", encoding="utf-8")
+            self.assertEqual(self.main(["--prompt-file", str(shot), "--resolution", "1080p",
+                                        "--duration", "30", "--dry-run"]), 0)
+        self.assertIn("雨停了", self.output.getvalue())
+        self.assertIn("$6.6180 USD", self.output.getvalue())
+        self.assertEqual(self.main(["--resume", "kt123"]), 0)
+        self.assertFalse(self.net.calls)
+
+    def test_validation_and_explicit_execution(self):
+        for extra in (["--duration", "2"], ["--duration", "46"], ["--duration", "3.5"],
+                      ["--resolution", "720p"], ["--last-frame", "https://img.example/x"],
+                      ["--base-url", "http://host"], ["--execute", "--dry-run"], ["--exe"],
+                      ["--resume", "kt123"]):
+            with self.subTest(extra=extra), self.assertRaises(SystemExit):
+                self.main(["--prompt", "shot"] + extra)
+        for args in (["--prompt", " "], ["--prompt", "a" * 2501], ["--resume", "../x"],
+                     ["--resume", "kt1", "--duration", "5"]):
+            with self.assertRaises(SystemExit):
+                self.main(args)
+        del os.environ["HOPBASE_API_KEY"]
+        self.assertEqual(self.main(["--prompt", "shot", "--execute"]), 2)
+        self.assertEqual(self.main(["--resume", "kt1", "--execute"]), 2)
+        self.assertFalse(self.net.calls)
+
+    def test_resume_only_polls(self):
+        self.assertEqual(self.main(["--resume", "kt123", "--execute", "--show-output",
+                                    "--base-url", "https://api.hop-base.com/v1/"]), 0)
+        self.assertEqual([call[:3] for call in self.net.calls],
+                         [("GET", "https://api.hop-base.com/v1/video/tasks/kt123", None)] * 2)
+        self.assertIn("usage.cost_usd = 1.02941176", self.output.getvalue())
+        self.assertIn("out.mp4", self.output.getvalue())
+        self.assertNotIn(MOCK_KEY, self.output.getvalue())
+
+    def test_single_submission_with_frames(self):
+        self.assertEqual(self.main(["--prompt", "shot", "--execute", "--duration", "45",
+                                    "--first-frame", "https://img.example/a",
+                                    "--last-frame", "https://img.example/b"]), 0)
+        self.assertEqual([c[0] for c in self.net.calls], ["POST", "GET", "GET"])
+        payload = self.net.calls[0][2]
+        self.assertEqual([f["usage"] for f in payload["images"]], ["first_frame", "last_frame"])
+        self.assertEqual(payload["images"][0]["url"], "https://img.example/a")
+        self.assertIn("--resume vid_1", self.output.getvalue())
+        self.assertNotIn("out.mp4", self.output.getvalue())
+
+    def test_timeout_does_not_resubmit(self):
+        self.net = mock.Mock(side_effect=TimeoutError(MOCK_KEY))
+        self.assertEqual(self.main(["--prompt", "shot", "--execute"]), 1)
+        self.net.assert_called_once()
+        self.assertNotIn(MOCK_KEY, self.output.getvalue())
+
+    def test_runner_links(self):
+        for name in ("README.md", "llms.txt"):
+            text = (REPO_ROOT / name).read_text(encoding="utf-8")
+            for path in ("docs/kling45-anime-director.md", "templates/kling45-anime-director/run_kling45.py"):
+                self.assertIn(path, text)
+                self.assertTrue((REPO_ROOT / path).is_file())
+        guide = (REPO_ROOT / "docs/kling45-anime-director.md").read_text(encoding="utf-8")
+        for token in ("@nanyuan0412", "nuyoah-ai-works/kling45-anime-director", "MIT", "--dry-run", "--execute"):
+            self.assertIn(token, guide)
+        for script in md_blocks(guide, "bash"):
+            subprocess.run(["bash", "-n"], input=script, text=True, check=True)
 
 
 class MarkdownAndScriptSnippetTests(unittest.TestCase):

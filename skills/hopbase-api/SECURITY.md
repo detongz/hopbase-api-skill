@@ -11,8 +11,9 @@ This repository ships documentation (`SKILL.md`), a static GitHub Pages landing/
 - **Transparent endpoint behavior (CLI checker):**
   - The checker makes only **one** optional read-only HTTP request: `GET https://api.hop-base.com/v1/models` with `Authorization: Bearer <key>`. This endpoint is a **$0 non-billing preflight** (zero generation tokens, zero tasks created); unauthenticated requests return `401 missing_api_key` and are also unbilled.
   - The checker never calls chat, image, or video generation endpoints. It prints local reminders about `usage.cost_usd` reconciliation and DeepSeek peak/off-peak list rates without making extra network calls.
-  - No telemetry, analytics, third-party endpoints, or credential forwarding exist anywhere in this repository's Python code.
+  - No telemetry, analytics, third-party endpoints, or credential forwarding exist in the checker.
   - Pass `--offline` (`python3 scripts/verify_hopbase_env.py --offline`) to validate environment variable formatting and base URL traps without making any network request.
+- **Optional downstream video template** (`templates/kling45-anime-director/run_kling45.py` in the repository) previews requests offline. With `--execute` it sends credentials to the selected HTTPS host, submits one billable generation unless resuming, and polls the task. Only use trusted base URLs. Treat prompts and signed result links as private.
 - **Browser page (`index.html`) key handling:**
   - Optional keys entered on the live page are stored only in browser `sessionStorage` (cleared when the tab closes) and are **never** written to `localStorage`, URL query/hash parameters, or console logs.
   - The interactive preflight button sends only one browser `fetch` call: `GET https://api.hop-base.com/v1/models` with `Authorization: Bearer <key>` directly from your browser to `api.hop-base.com`. The page has no paid generation buttons and submits no billable tasks.
