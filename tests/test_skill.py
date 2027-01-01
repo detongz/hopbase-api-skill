@@ -280,6 +280,15 @@ class LinkAndDisclosureTests(unittest.TestCase):
         bad_dbl_login = "/" + "/login"
         bad_login_user = "misha" + "netizen"
         allowed_prefix = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign="
+        backup = allowed_prefix.split("&utm_source=")[0]
+        source = allowed_prefix.split("&utm_medium=")[0]
+        doc_campaigns = {
+            "docs/FAQ.md": ("faq", "hopbase_technical_faq"),
+            "docs/deepseek-harness.md": ("repo", "dsh_2027"),
+            "docs/kling-4-5-preview-studio-hooks.md": ("repo", "kling45_studio_hooks"),
+            "docs/t3code-alma-orca-claude-code.md": ("guide", "t3code_alma_orca_failover"),
+            "docs/us-region-deepseek-glm-prompt-cache.md": ("repo", "us_region_prompt_cache"),
+        }
 
         for p in REPO_ROOT.rglob("*"):
             if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts:
@@ -291,8 +300,16 @@ class LinkAndDisclosureTests(unittest.TestCase):
             self.assertEqual(text.count(bad_home_inv), 0, "Forbidden home inv URL in " + rel)
             self.assertEqual(text.count(bad_dbl_login), 0, "Forbidden double-slash login in " + rel)
             self.assertEqual(text.count(bad_login_user), 0, "Forbidden login name literal in " + rel)
-            for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
-                if rel in ("README.md", "index.html") and url == allowed_prefix.split("&utm_source=")[0]:
+            urls = re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text)
+            if rel in doc_campaigns:
+                medium, campaign = doc_campaigns[rel]
+                primary = source + "&utm_medium=" + medium + "&utm_campaign=" + campaign
+                self.assertEqual({url.rstrip("`") for url in urls}, {primary, backup}, rel)
+                self.assertIn("partner referral", text.lower(), rel)
+                self.assertIn("backup", text.lower(), rel)
+                continue
+            for url in urls:
+                if rel in ("README.md", "index.html") and url == backup:
                     self.assertIn("Backup registration link without campaign tags", text)
                     continue
                 self.assertTrue(url.startswith(allowed_prefix), "Bad referral URL in {}: {}".format(rel, url))
@@ -317,7 +334,6 @@ class LinkAndDisclosureTests(unittest.TestCase):
 
         for rel in ["README.md", "index.html"]:
             t = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            backup = allowed_prefix.split("&utm_source=")[0]
             self.assertEqual(len(re.findall(re.escape(backup) + r'(?=["\)])', t)), 1)
             self.assertIn(allowed_prefix, t)
             for stale_quote in ["$10.67", "minimum top-up preview", "minimum deposit"]:
@@ -377,6 +393,20 @@ class LinkAndDisclosureTests(unittest.TestCase):
 
 
 class MarkdownAndScriptSnippetTests(unittest.TestCase):
+    def test_dsh_template_and_read_only_preflight(self):
+        guide = (REPO_ROOT / "docs/deepseek-harness.md").read_text(encoding="utf-8")
+        template = (REPO_ROOT / "templates/dsh/settings.yaml").read_text(encoding="utf-8")
+        settings = "\n".join(line for line in template.splitlines() if not line.startswith("#"))
+        self.assertEqual(md_blocks(guide, "yaml"), [settings + "\n"])
+
+        script, = md_blocks(guide, "python")
+        with mock.patch.dict(os.environ, {"HOPBASE_CLAUDE_API_KEY": MOCK_KEY + "-claude"}):
+            output, calls = exec_python_snippet_mocked(script)
+        self.assertEqual([c[:2] for c in calls], [("GET", "https://api.hop-base.com/v1/models")] * 2)
+        self.assertEqual([c[3]["authorization"] for c in calls],
+                         ["Bearer " + MOCK_KEY, "Bearer " + MOCK_KEY + "-claude"])
+        self.assertIn("deepseek-v4.1-flash-1017-sg", output)
+
     def test_python_ast_compile_and_mock_exec_all_markdown_snippets(self):
         files = [SKILL_ROOT, SKILL_NESTED, README_PATH]
         total_py = 0

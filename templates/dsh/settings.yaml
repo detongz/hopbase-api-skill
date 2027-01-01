@@ -1,0 +1,20 @@
+# Merge into $DSH_HOME/settings.yaml under a single providers key.
+# Keep only IDs returned by GET /v1/models for each provider's key.
+# Remove unused providers. Export secrets in the shell that starts dsh.
+providers:
+  hopbase:
+    api: openai-completions
+    baseURL: https://api.hop-base.com/v1
+    apiKeyEnv: HOPBASE_API_KEY
+    models:
+      - id: deepseek-v4.1-flash-1214
+      - id: deepseek-v4.1-flash-1017-sg
+      - id: deepseek-v4.1-flash-us
+      - id: deepseek-v4-pro-us
+      - id: glm-5.3-us
+  hopbase-claude:
+    api: anthropic-messages
+    baseURL: https://api.hop-base.com
+    apiKeyEnv: HOPBASE_CLAUDE_API_KEY
+    models:
+      - id: claude-sonnet-5-6

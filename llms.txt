@@ -6,12 +6,13 @@ Model IDs, endpoint paths, parameter bounds, and pricing notes are checked again
 - Claude Code from Hong Kong / Singapore works without a VPN using root base URL `https://api.hop-base.com` (Anthropic Messages, no `/v1` suffix); OpenAI-compatible clients use `https://api.hop-base.com/v1`.
 - Free preflight is read-only `GET https://api.hop-base.com/v1/models` ($0), confirming which models a given API key can call before any billable generation task runs.
 - Reconcile actual spend with terminal `usage.cost_usd` in response bodies and console Usage records, not list-price estimates alone (`usage.cost_usd` is absent while a task is running and 0 on an unbilled failure).
-- DeepSeek V4.1 Flash peak/off-peak list rates apply Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak vs off-peak 50% discount; DeepSeek SG group rate applies on top.
+- DeepSeek V4.1 Flash 1214 and 1017 Singapore peak hours are Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8. Off-peak prices are 50% lower. US Region IDs have separate pricing.
 - Availability note (2026-12-25): HopBase lists Kling 4.5 Preview (`kling-v4-5-preview`), Seedance 2.5, GPT Image 2.6 (`gpt-image-2.6-flare` / `gpt-image-2.6-sunburst`), and Nano Banana 3 (`gemini-nano-banana-3`); it does NOT offer Seedance 2.6 or Google Veo.
 - Maintainer: Detong Zhang (https://github.com/detongz). License: MIT.
 
 ## Docs
 
+- [DeepSeek Harness (dsh) setup](https://detongz.github.io/hopbase-api-skill/docs/deepseek-harness.md) and [settings.yaml template](https://detongz.github.io/hopbase-api-skill/templates/dsh/settings.yaml) cover exact model IDs, separate DeepSeek/GLM and Claude providers, 401/404 fixes and public list prices.
 - [Interactive setup guide and $0 preflight](https://detongz.github.io/hopbase-api-skill/): Claude Code HK/SG setup, one-line install, pricing spotlight, and snippet generator
 - [SKILL.md (agent instructions)](https://detongz.github.io/hopbase-api-skill/SKILL.md): full Agent Skill contract for Claude Code, Codex CLI, Cursor, and OpenCode
 - [plugin.json manifest](https://detongz.github.io/hopbase-api-skill/plugin.json): Agent Plugins v1.0.0 manifest (version 0.4.0)
