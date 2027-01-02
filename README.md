@@ -2,6 +2,10 @@
 
 **Live Skill Page (GitHub Pages):** https://detongz.github.io/hopbase-api-skill/
 
+**Hermes Agent** · [Configure a custom Chat Completions provider and isolate the two API keys](docs/hermes-agent.md) · [Reproduce 401, 402, 404 and 429 offline](https://github.com/detongz/hermes-agent-openai-gateway-starter)
+
+**WorkBuddy (EN/CN)** · [Compare the settings base URL with the full endpoint in `models.json`](https://github.com/detongz/workbuddy-custom-openai-provider-kit)
+
 **Kling 4.5 Anime Director** · [Connect the upstream prompt Skill by @nanyuan0412](docs/kling45-anime-director.md) · [Preview a 480p draft offline with Python](templates/kling45-anime-director/run_kling45.py). Paid submission requires your key and `--execute`.
 
 **DeepSeek Harness (`dsh`)** · [Check model IDs and fix 401/404 errors](docs/deepseek-harness.md) · [Copy `settings.yaml` for DeepSeek, GLM and Claude](templates/dsh/settings.yaml)
@@ -208,11 +212,13 @@ node tests/test_pages.js
 
 ## Open-Source Gateway & Video Developer Toolkit
 
+[myccarl/ai-shortVideo-pipeline PR #114](https://github.com/myccarl/ai-shortVideo-pipeline/pull/114) merged on 2027-01-01 UTC. Set `VISUAL_IMAGE_PROVIDER=hopbase` to opt in to the HopBase L3 GPT Image provider for text-only frames. The default backend is unchanged.
+
 | Repo | Purpose |
 | --- | --- |
 | [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) ([Live Skill Page](https://detongz.github.io/hopbase-api-skill/)) | Installable `SKILL.md` + portable `plugin.json` + `$0` preflight checker for Claude Code, Codex CLI, Cursor & OpenCode |
 | [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec, cost & payload comparator + BYOK blind A/B runner (**39** live video models incl. `kling-v4-5-preview`, synced `2026-12-25`) |
-| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Interactive AI Video API cost calculator & zero-dep Python CLI |
+| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Cost per usable clip](https://detongz.github.io/video-api-cost-calculator/#usable-clip)) | Compare drafts and retakes. The web app passes creator UTM tags to signup links. Includes a zero-dependency Python CLI. |
 | [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dependency CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
 | [**comfy-eval-bench**](https://github.com/detongz/comfy-eval-bench) | ComfyUI custom node, fixed-seed LoRA/ControlNet batch runner & pairwise blind-review board |
 

@@ -12,6 +12,8 @@ Model IDs, endpoint paths, parameter bounds, and pricing notes are checked again
 
 ## Docs
 
+- [Hermes Agent custom provider guide](https://detongz.github.io/hopbase-api-skill/docs/hermes-agent.md) and [offline gateway starter](https://github.com/detongz/hermes-agent-openai-gateway-starter) cover Chat Completions, inbound and outbound keys, empty fallback configuration and simulated 401/402/404/429 responses.
+- [WorkBuddy custom OpenAI provider kit (EN/CN)](https://github.com/detongz/workbuddy-custom-openai-provider-kit) compares the settings base URL with the full endpoint in `models.json` and validates presets offline.
 - [Kling 4.5 Anime Director guide](https://detongz.github.io/hopbase-api-skill/docs/kling45-anime-director.md) and [Python runner](https://detongz.github.io/hopbase-api-skill/templates/kling45-anime-director/run_kling45.py) for nuyoah-ai-works/kling45-anime-director (MIT, @nanyuan0412). Default offline 480p preview. Only submit with explicit approval, --execute and HOPBASE_API_KEY. Use --resume to poll existing tasks.
 - [DeepSeek Harness (dsh) setup](https://detongz.github.io/hopbase-api-skill/docs/deepseek-harness.md) and [settings.yaml template](https://detongz.github.io/hopbase-api-skill/templates/dsh/settings.yaml) cover exact model IDs, separate DeepSeek/GLM and Claude providers, 401/404 fixes and public list prices.
 - [Interactive setup guide and $0 preflight](https://detongz.github.io/hopbase-api-skill/): Claude Code HK/SG setup, one-line install, pricing spotlight, and snippet generator
@@ -23,6 +25,8 @@ Model IDs, endpoint paths, parameter bounds, and pricing notes are checked again
 
 ## Optional
 
+- [myccarl/ai-shortVideo-pipeline PR #114](https://github.com/myccarl/ai-shortVideo-pipeline/pull/114) merged on 2027-01-01 UTC and added an opt-in HopBase L3 GPT Image provider for text-only frames.
+- [Video API cost per usable clip](https://detongz.github.io/video-api-cost-calculator/#usable-clip) compares draft and retake costs and passes creator UTM tags to signup links.
 - [HopBase official llms.txt](https://hop-base.com/llms.txt): upstream platform documentation index
 - [HopBase live pricing feed](https://api.hop-base.com/api/v1/models/pricing): upstream JSON pricing source
 - [Video API Arena](https://detongz.github.io/video-api-arena/): companion video model comparison site

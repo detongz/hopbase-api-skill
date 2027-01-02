@@ -283,6 +283,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
         backup = allowed_prefix.split("&utm_source=")[0]
         source = allowed_prefix.split("&utm_medium=")[0]
         doc_campaigns = {
+            "docs/hermes-agent.md": ("pages", "hermes_agent_guide"),
             "docs/FAQ.md": ("faq", "hopbase_technical_faq"),
             "docs/deepseek-harness.md": ("repo", "dsh_2027"),
             "docs/kling45-anime-director.md": ("skill", "kling45_anime_director"),
@@ -391,6 +392,60 @@ class LinkAndDisclosureTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
         for mid in ["kling-v4-5-preview", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-nano-banana-3", "deepseek-v4.1-flash-1017-sg"]:
             self.assertIn('data-skill-row="{}"'.format(mid), html_text)
+
+
+class HermesGuideTests(unittest.TestCase):
+    starter = "https://github.com/detongz/hermes-agent-openai-gateway-starter"
+
+    def test_guide_config_and_disclosure(self):
+        guide = (REPO_ROOT / "docs/hermes-agent.md").read_text(encoding="utf-8")
+        config, = md_blocks(guide, "yaml")
+        self.assertEqual([line for line in config.splitlines() if line.strip()], [
+            "model:",
+            "  provider: custom",
+            "  default: deepseek-v4.1-flash-1017",
+            '  base_url: "https://api.hop-base.com/v1"',
+            "  api_mode: chat_completions",
+            '  api_key: "${HERMES_MODEL_API_KEY}"',
+            "  context_length: 1000000",
+            "agent:",
+            "  max_turns: 3",
+            "  api_max_retries: 0",
+            "fallback_providers: []",
+        ])
+        self.assertEqual(md_blocks(guide, "dotenv"), ["HERMES_MODEL_API_KEY=sk-your-hermes-key\n"])
+        for term in ("API_SERVER_KEY", "scoped keys", "IP restrictions", "spend limits", "audit logs"):
+            self.assertIn(term, guide)
+        self.assertIn("Offline verification only", guide)
+        self.assertIn("On Create account", guide)
+        self.assertIn("check the box if you agree", guide)
+        self.assertIn("](" + self.starter + ")", guide)
+        self.assertIn("](https://hop-base.com/security)", guide)
+        self.assertEqual(sorted(re.findall(r"^\| (\d{3}) \|", guide, re.M)), ["401", "402", "404", "429"])
+        commands, = md_blocks(guide, "bash")
+        subprocess.run(["bash", "-n"], input=commands, text=True, check=True)
+        for line in commands.splitlines():
+            self.assertIn("--dry-run", line)
+        registration = re.findall(r"\]\((https://api\.hop-base\.com/login[^)]*)\)", guide)
+        self.assertEqual(len(registration), 2)
+        self.assertTrue(registration[0].endswith("&utm_medium=pages&utm_campaign=hermes_agent_guide"))
+        self.assertEqual(registration[1], registration[0].split("&utm_source=")[0])
+
+    def test_readme_and_llms_links(self):
+        page = INDEX_HTML.read_text(encoding="utf-8")
+        self.assertIn('href="https://github.com/detongz/hopbase-api-skill/blob/main/docs/hermes-agent.md"', page)
+        self.assertIn('href="https://github.com/detongz/workbuddy-custom-openai-provider-kit"', page)
+        for name, prefix in (("README.md", ""), ("llms.txt", "https://detongz.github.io/hopbase-api-skill/")):
+            with self.subTest(name=name):
+                text = (REPO_ROOT / name).read_text(encoding="utf-8")
+                for target in (prefix + "docs/hermes-agent.md", self.starter,
+                               "https://github.com/detongz/workbuddy-custom-openai-provider-kit",
+                               "https://github.com/myccarl/ai-shortVideo-pipeline/pull/114",
+                               "https://detongz.github.io/video-api-cost-calculator/#usable-clip"):
+                    self.assertIn("](" + target + ")", text)
+                self.assertRegex(text, r"WorkBuddy.*EN/CN")
+                self.assertRegex(text, r"pull/114\).*2027-01-01.*L3 GPT Image")
+                self.assertRegex(text, r"#usable-clip\).*creator UTM")
 
 
 class KlingRunnerTests(unittest.TestCase):
