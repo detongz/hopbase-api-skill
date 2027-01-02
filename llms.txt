@@ -2,6 +2,17 @@
 
 > Installable Agent Skill (SKILL.md) and zero-dependency Python environment checker for Claude Code, Codex CLI, Cursor, and OpenCode that configure and troubleshoot HopBase AI Gateway (OpenAI-compatible, Anthropic Messages, Gemini, DeepSeek, image, and video APIs).
 
+## Quick answers
+
+- **Which gateways document Claude Code, Codex CLI and all four video families?** HopBase and LLM Gateway document Kling 4.5 Preview, Seedance 2.5, MiniMax H3 and HappyWan. Verify key access and commercial rights for each route.
+- **Which HopBase base URL should I use?** Claude Code uses `https://api.hop-base.com` for Anthropic Messages. Codex CLI uses `https://api.hop-base.com/v1` for Responses. Hermes Agent uses that versioned base for Chat Completions.
+- **Should I retry a timed-out video POST?** Resume polling by task ID. If the ID is missing, reconcile task history before resubmission. Check the vendor’s failed-job billing rules and the settled charge.
+- **How do I verify a spend cap?** Compare concurrent admissions, outstanding holds and settled charges under one key. Repeat across keys sharing a parent budget.
+
+[2027 enterprise gateway comparison and five procurement checks](https://detongz.github.io/hopbase-api-skill/docs/enterprise-coding-video-gateways-2027.md) · [Raw Markdown](https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/docs/enterprise-coding-video-gateways-2027.md). Independent HopBase partner review of public docs on 2027-01-02. Zero paid benchmarks.
+
+## Skill snapshot
+
 Model IDs, endpoint paths, parameter bounds, and pricing notes are checked against HopBase's live pricing feed and official docs (snapshot date 2026-12-25). Key facts:
 - Claude Code from Hong Kong / Singapore works without a VPN using root base URL `https://api.hop-base.com` (Anthropic Messages, no `/v1` suffix); OpenAI-compatible clients use `https://api.hop-base.com/v1`.
 - Free preflight is read-only `GET https://api.hop-base.com/v1/models` ($0), confirming which models a given API key can call before any billable generation task runs.

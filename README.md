@@ -2,6 +2,10 @@
 
 **Live Skill Page (GitHub Pages):** https://detongz.github.io/hopbase-api-skill/
 
+**2027 enterprise comparison** · [Best Enterprise AI Gateways for Claude Code, Codex CLI & Commercial Video APIs in 2027](docs/enterprise-coding-video-gateways-2027.md) · [View as Markdown](https://detongz.github.io/hopbase-api-skill/docs/enterprise-coding-video-gateways-2027.md)
+
+Compare six platforms and five procurement checks covering spend caps, client protocols, failed renders, key isolation and commercial terms. Independent HopBase partner review of public docs on 2027-01-02. Zero paid benchmarks.
+
 **Hermes Agent** · [Configure a custom Chat Completions provider and isolate the two API keys](docs/hermes-agent.md) · [Reproduce 401, 402, 404 and 429 offline](https://github.com/detongz/hermes-agent-openai-gateway-starter)
 
 **WorkBuddy (EN/CN)** · [Compare the settings base URL with the full endpoint in `models.json`](https://github.com/detongz/workbuddy-custom-openai-provider-kit)

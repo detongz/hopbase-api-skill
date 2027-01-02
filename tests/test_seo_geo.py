@@ -119,7 +119,7 @@ class SeoGeoTests(unittest.TestCase):
         root = ET.parse(REPO_ROOT / "sitemap.xml").getroot()
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
-        self.assertEqual(locs, [SITE_URL])
+        self.assertEqual(locs, [SITE_URL, SITE_URL + "docs/enterprise-coding-video-gateways-2027.md"])
 
     def test_llms_txt(self):
         text = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")

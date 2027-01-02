@@ -283,6 +283,7 @@ class LinkAndDisclosureTests(unittest.TestCase):
         backup = allowed_prefix.split("&utm_source=")[0]
         source = allowed_prefix.split("&utm_medium=")[0]
         doc_campaigns = {
+            "docs/enterprise-coding-video-gateways-2027.md": ("pages", "enterprise_gateways_2027"),
             "docs/hermes-agent.md": ("pages", "hermes_agent_guide"),
             "docs/FAQ.md": ("faq", "hopbase_technical_faq"),
             "docs/deepseek-harness.md": ("repo", "dsh_2027"),
@@ -392,6 +393,50 @@ class LinkAndDisclosureTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://detongz.github.io/hopbase-api-skill/"', html_text)
         for mid in ["kling-v4-5-preview", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-nano-banana-3", "deepseek-v4.1-flash-1017-sg"]:
             self.assertIn('data-skill-row="{}"'.format(mid), html_text)
+
+
+class EnterpriseGatewayGuideTests(unittest.TestCase):
+    path = "docs/enterprise-coding-video-gateways-2027.md"
+
+    def test_evidence_and_procurement_checks(self):
+        guide = (REPO_ROOT / self.path).read_text(encoding="utf-8")
+        opening = guide.split("## ", 1)[0]
+        for phrase in ("Detong · HopBase Partner", "independent HopBase partner",
+                       "2027-01-02", "zero live paid benchmarks"):
+            self.assertIn(phrase, opening)
+        matrix, checks = guide.split("## 5 procurement verification checks")
+        for vendor, domain in (
+            ("OpenRouter", "openrouter.ai"), ("Portkey", "portkey.ai"),
+            ("LiteLLM Proxy", "docs.litellm.ai"), ("fal.ai", "fal.ai"),
+            ("LLM Gateway", "docs.llmgateway.io"), ("HopBase", "hop-base.com"),
+        ):
+            with self.subTest(vendor=vendor):
+                self.assertIn("[{}](https://{}/".format(vendor, domain), matrix)
+                self.assertEqual(matrix.count("| " + vendor + " |"), 2)
+        for term in ("Kling 4.5 Preview", "Seedance 2.5", "MiniMax H3", "HappyWan",
+                     "Verify with vendor", "IP allowlists", "CSV"):
+            self.assertIn(term, matrix)
+        self.assertEqual(re.findall(r"^### (\d+)\.", checks, re.M), list("12345"))
+        self.assertEqual(checks.count("**Pass condition.**"), 5)
+        for route in ("POST /v1/messages", "POST /v1/responses", "POST /v1/chat/completions",
+                      "GET /v1/video/tasks/{task_id}", "GET /api/v1/tasks/{task_id}"):
+            self.assertIn(route, checks)
+        self.assertIn("check the box if you agree", checks)
+
+    def test_discovery_and_examples(self):
+        guide = (REPO_ROOT / self.path).read_text(encoding="utf-8")
+        index = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("](" + self.path + ")", README_PATH.read_text(encoding="utf-8"))
+        quick = index.split("## Quick answers", 1)[1].split("## ", 1)[0]
+        self.assertIn("](https://detongz.github.io/hopbase-api-skill/" + self.path + ")", quick)
+        raw = "https://raw.githubusercontent.com/detongz/hopbase-api-skill/main/" + self.path
+        self.assertIn(raw, quick)
+        self.assertIn(raw, guide)
+        for url in ("https://github.com/detongz/claude-code-github-actions-budget-gateway",
+                    "https://github.com/detongz/hermes-agent-openai-gateway-starter",
+                    "https://detongz.github.io/video-api-cost-calculator/#usable-clip",
+                    "https://github.com/myccarl/ai-shortVideo-pipeline/pull/114"):
+            self.assertIn("](" + url + ")", guide)
 
 
 class HermesGuideTests(unittest.TestCase):
